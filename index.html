@@ -13,6 +13,58 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
+    const DISCORD_AUTH_WORKER_URL = 'https://floral-lake-23ca.xxeliv69.workers.dev';
+    window.startDiscordOAuthLogin = function() {
+      const btn = document.querySelector('#discord-gate-actions button');
+      const descEl = document.getElementById('discord-gate-desc');
+      const actionsEl = document.getElementById('discord-gate-actions');
+      const returnTo = encodeURIComponent(window.location.href.split('?')[0]);
+      const authUrl = `${DISCORD_AUTH_WORKER_URL}/api/auth/discord?return_to=${returnTo}`;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>디스코드 로그인 창 여는 중...</span>';
+      }
+      if (descEl) {
+        descEl.innerHTML = `디스코드 인증을 진행 중입니다. 창이 뜨지 않으면 <a href="${authUrl}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-bold">여기를 눌러 인증 창 열기</a>를 선택해 주세요.`;
+      }
+
+      if (actionsEl && !document.getElementById('discord-direct-open-link')) {
+        const linkEl = document.createElement('a');
+        linkEl.id = 'discord-direct-open-link';
+        linkEl.href = authUrl;
+        linkEl.target = '_blank';
+        linkEl.rel = 'noopener noreferrer';
+        linkEl.className = 'block w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition';
+        linkEl.textContent = '창이 안 뜨면 새 창에서 디스코드 인증 열기';
+        actionsEl.appendChild(linkEl);
+      }
+
+      let popup = null;
+      try {
+        popup = window.open(authUrl, 'silvertown_discord_login', 'width=520,height=720,noopener=no');
+      } catch (_) {
+        popup = null;
+      }
+
+      if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+        try {
+          window.location.assign(authUrl);
+        } catch (_) {
+          window.location.href = authUrl;
+        }
+      }
+
+      setTimeout(() => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>디스코드로 로그인</span>';
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      }, 2000);
+    };
+  </script>
+  <script>
     tailwind.config = {
       theme: {
         extend: {
@@ -7107,12 +7159,15 @@
       renderChecklist();
     };
 
-    document.getElementById('reset-checklist-btn').addEventListener('click', () => {
-      auditChecklist = auditChecklist.map(item => ({ ...item, checked: false }));
-      localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(auditChecklist));
-      renderChecklist();
-      showToast('감사 체크리스트가 초기화되었습니다.');
-    });
+    const resetChecklistBtn = document.getElementById('reset-checklist-btn');
+    if (resetChecklistBtn) {
+      resetChecklistBtn.addEventListener('click', () => {
+        auditChecklist = auditChecklist.map(item => ({ ...item, checked: false }));
+        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(auditChecklist));
+        renderChecklist();
+        showToast('감사 체크리스트가 초기화되었습니다.');
+      });
+    }
 
     // =========================================================================
     // 7. 실무 도구 2: 3중 직급 동기화 트래커
