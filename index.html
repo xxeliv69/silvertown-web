@@ -1961,7 +1961,7 @@
                     <span id="honor-current-week-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
                   </div>
                   <p class="text-xs text-slate-500">
-                    한국 서울 기준 <strong>일요일 00:00 ~ 토요일 23:59</strong> 단위 · 주 1,000점 미만 시 휴가 여부와 무관하게 <strong>자동 1단계 직급 강등</strong> · 주 500점 미만 시 경고 대상(수동 부여 / 휴가·음성4시간·운영진판단 시 경고면제)
+                    한국 서울 기준 <strong>일요일 00:00 ~ 토요일 23:59</strong> 단위 · 직급 강등은 <strong>감사팀/운영진판단</strong>으로 처리 · 주 500점 미만 시 경고 대상(수동 부여 / 휴가·음성4시간·운영진판단 시 경고면제)
                   </p>
                 </div>
 
@@ -1999,9 +1999,9 @@
                 <div class="flex flex-wrap gap-1.5" id="honor-view-filters">
                   <button onclick="setHonorViewFilter('all')" data-honor-filter="all" class="honor-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs transition">전체 유저</button>
                   <button onclick="setHonorViewFilter('promoted')" data-honor-filter="promoted" class="honor-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition">승진 대상자</button>
-                  <button onclick="setHonorViewFilter('demoted')" data-honor-filter="demoted" class="honor-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 transition">강등 대상자 (1,000점 미만)</button>
+                  <button onclick="setHonorViewFilter('demoted')" data-honor-filter="demoted" class="honor-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 transition">강등 대상자 (운영진판단)</button>
                   <button onclick="setHonorViewFilter('under500')" data-honor-filter="under500" class="honor-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 transition">500점 미만 (경고/면제 확인)</button>
-                  <button onclick="setHonorViewFilter('under1000')" data-honor-filter="under1000" class="honor-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200 transition">1,000점 미만</button>
+                  
                 </div>
 
                 <div class="relative w-full md:w-64">
@@ -2066,17 +2066,17 @@
                 </button>
               </div>
 
-              <div class="glass-panel rounded-3xl p-4 shadow-cloud border border-orange-200/80 flex flex-col justify-between gap-3">
+              <div class="glass-panel rounded-3xl p-4 shadow-cloud border border-rose-200/80 flex flex-col justify-between gap-3">
                 <div>
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-orange-800 flex items-center gap-1.5">
-                      <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> 1,000점 미만 (직급유지 미달)
+                    <span class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+                      <i data-lucide="gavel" class="w-3.5 h-3.5"></i> 강등 대상 (운영진판단)
                     </span>
-                    <span id="honor-under1000-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">0명</span>
+                    <span id="honor-under1000-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0명</span>
                   </div>
                   <div id="honor-under1000-summary" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
                 </div>
-                <button type="button" onclick="openHonorCategoryFullModal('under1000')" class="w-full py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <button type="button" onclick="openHonorCategoryFullModal('demoted')" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition">
                   <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
                   <span>전체보기</span>
                 </button>
@@ -3687,7 +3687,8 @@
 
       const hasWeekVac = hasVacationInCurrentWeek(user.code);
       const isUnder500 = weekly < 500;
-      const isUnder1000 = weekly < 1000;
+      const isUnder1000 = false;
+      const manualDemoteSelected = Boolean(user.demoteByAudit);
 
       // 경고 면제 여부 및 사유
       const exemptReasons = [];
@@ -3697,23 +3698,17 @@
       const isWarningExempt = exemptReasons.length > 0;
       const exemptReasonText = exemptReasons.join(' / ');
 
-      // 직급 변화 예측 (운영진 직급은 자동 승진/강등 제외)
+      // 직급 변화 예측: 1,000점 미달 강등 폐지, 감사팀/운영진 판단 기반 강등만 적용
       let statusType = '유지'; // '승진' | '강등' | '유지'
       let nextRank = user.rank;
+      const demoteBasisText = '운영진판단';
 
       if (!isExecRole) {
-        if (isUnder1000) {
-          // 주 1,000점 미만이면 휴가 여부와 무관하게 무조건 1칸 강등
+        if (manualDemoteSelected) {
           const demoted = getDemotedOneStepRank(user.rank);
-          if (demoted !== user.rank) {
-            statusType = '강등';
-            nextRank = demoted;
-          } else {
-            statusType = '강등(최하위유지)';
-            nextRank = '인턴';
-          }
+          statusType = '강등';
+          nextRank = demoted;
         } else {
-          // 1,000점 이상 달성 시 누적 명예점수 기준으로 상위 직급 도달 여부 확인
           const targetByPoints = getRankByCumulativeHonor(projectedCum);
           const curIdx = DEMOTABLE_RANKS.indexOf(user.rank);
           const targetIdx = DEMOTABLE_RANKS.indexOf(targetByPoints);
@@ -3731,6 +3726,8 @@
         hasWeekVac,
         isUnder500,
         isUnder1000,
+        manualDemoteSelected,
+        demoteBasisText,
         isWarningExempt,
         exemptReasonText,
         statusType,
@@ -4407,6 +4404,7 @@
         user.weeklyHonor = 0;
         user.exemptVoice4h = false;
         user.exemptAdmin = false;
+        user.demoteByAudit = false;
       });
 
       weeklyHonorArchive.unshift({
@@ -4509,7 +4507,7 @@
       document.getElementById('honor-promoted-count').textContent = `${promotedList.length}명`;
       document.getElementById('honor-demoted-count').textContent = `${demotedList.length}명`;
       document.getElementById('honor-under500-count').textContent = `${under500List.length}명`;
-      document.getElementById('honor-under1000-count').textContent = `${under1000List.length}명`;
+      document.getElementById('honor-under1000-count').textContent = `${demotedList.length}명`;
 
       document.getElementById('honor-promoted-summary').innerHTML = promotedList.length === 0
         ? `<p class="text-[11px] text-slate-400 py-2">승진 대상자가 없습니다.</p>`
@@ -4523,9 +4521,9 @@
       document.getElementById('honor-demoted-summary').innerHTML = demotedList.length === 0
         ? `<p class="text-[11px] text-slate-400 py-2">강등 대상자가 없습니다.</p>`
         : demotedList.map(x => `
-          <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-200/70 flex items-center justify-between">
-            <span class="font-bold text-slate-800">#${x.user.code} ${x.user.nickname} (${x.eval.weekly}점)</span>
-            <span class="text-[11px] font-bold text-rose-700">${x.user.rank} → ${x.eval.nextRank}</span>
+          <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-200/70 flex items-center justify-between gap-1.5">
+            <span class="font-bold text-slate-800">#${x.user.code} ${x.user.nickname} <span class="text-[10px] text-rose-700 font-bold">(운영진판단)</span></span>
+            <span class="text-[11px] font-bold text-rose-700 shrink-0">${x.user.rank} → ${x.eval.nextRank}</span>
           </div>
         `).join('');
 
@@ -4544,12 +4542,12 @@
           </div>
         `).join('');
 
-      document.getElementById('honor-under1000-summary').innerHTML = under1000List.length === 0
-        ? `<p class="text-[11px] text-slate-400 py-2">1,000점 미만 유저가 없습니다.</p>`
-        : under1000List.map(x => `
-          <div class="p-2 rounded-xl bg-orange-50/70 border border-orange-200/70 flex items-center justify-between">
+      document.getElementById('honor-under1000-summary').innerHTML = demotedList.length === 0
+        ? `<p class="text-[11px] text-slate-400 py-2">운영진판단 강등 대상자가 없습니다.</p>`
+        : demotedList.map(x => `
+          <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-200/70 flex items-center justify-between gap-1.5">
             <span class="font-bold text-slate-800">[${x.user.rank}] #${x.user.code} ${x.user.nickname}</span>
-            <span class="text-[11px] font-bold text-orange-700">${x.eval.weekly}점 (1칸 강등)</span>
+            <span class="text-[11px] font-bold text-rose-700 shrink-0">운영진판단 (${x.eval.nextRank})</span>
           </div>
         `).join('');
 
@@ -4672,6 +4670,10 @@
                 <label class="flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-700">
                   <input type="checkbox" ${u.exemptAdmin ? 'checked' : ''} onchange="toggleUserHonorExempt(${u.id}, 'exemptAdmin', this.checked)" class="w-3.5 h-3.5 rounded accent-indigo-600" />
                   <span>운영진권한 경고면제</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer text-[11px] font-bold text-rose-700 pt-1 border-t border-slate-100">
+                  <input type="checkbox" ${u.demoteByAudit ? 'checked' : ''} onchange="toggleUserHonorExempt(${u.id}, 'demoteByAudit', this.checked)" class="w-3.5 h-3.5 rounded accent-rose-600" />
+                  <span>강등 대상 (운영진판단)</span>
                 </label>
               </div>
             </div>
@@ -5878,7 +5880,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="text-sm font-bold text-slate-800">[#${u.code}] ${u.nickname}</span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">강등 · 주간 ${ev.weekly.toLocaleString()}점</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">운영진판단 강등</span>
                   </div>
                   <div class="flex items-center gap-2 text-xs">
                     <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold">${u.rank}</span>
@@ -5967,7 +5969,7 @@
         if (ev.statusType === '승진') {
           trendPill = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🚀 승진 (${u.rank} → ${ev.nextRank})</span>`;
         } else if (ev.statusType === '강등') {
-          trendPill = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">🔻 강등 (${u.rank} → ${ev.nextRank})</span>`;
+          trendPill = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">🔻 강등 · 운영진판단 (${u.rank} → ${ev.nextRank})</span>`;
         }
 
         return `
