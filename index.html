@@ -111,6 +111,28 @@
   <div class="cloud-orb w-80 h-80 bg-slate-200/50 top-[40%] left-[45%]"></div>
 
   <!-- 토스트 알림 메시지 박스 (alert 대체) -->
+    <!-- [디스코드 로그인 게이트 & 서버 탈퇴/미가입 시 화면 잠금 오버레이] -->
+  <div id="discord-gate-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-md">
+    <div class="bg-white/95 rounded-3xl max-w-md w-full p-7 shadow-2xl border border-white text-center space-y-5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
+        <i data-lucide="shield-lock" class="w-7 h-7"></i>
+      </div>
+      <div class="space-y-1.5">
+        <span class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-indigo-50 text-indigo-700">SILVERTOWN DISCORD AUTH</span>
+        <h2 id="discord-gate-title" class="text-xl font-bold text-slate-800">디스코드 로그인 확인중...</h2>
+        <p id="discord-gate-desc" class="text-xs text-slate-500 leading-relaxed">
+          실버타운 디스코드 서버 멤버 여부를 확인하고 있습니다.
+        </p>
+      </div>
+      <div id="discord-gate-actions" class="hidden space-y-2.5 pt-1">
+        <button type="button" onclick="startDiscordOAuthLogin()" class="w-full py-3 px-5 rounded-2xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-sm font-bold shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>디스코드로 로그인</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
 
@@ -732,6 +754,39 @@
         </div>
 
         <div id="staff-notice-list" class="space-y-4"></div>
+
+        <!-- [신규] 유저보드 - 운영진 메모 (총괄팀 / 감사팀 / 인사팀 / 이벤트팀 + 작성자 기록) -->
+        <div class="glass-panel rounded-3xl p-6 shadow-cloud border border-indigo-100/90 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+            <div>
+              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="notebook-pen" class="w-4 h-4 text-indigo-600"></i>
+                <span>운영진 메모</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">총괄팀 · 감사팀 · 인사팀 · 이벤트팀 메모를 남기고 누가 작성했는지 기록합니다.</p>
+            </div>
+            <span id="staff-public-memo-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 self-start sm:self-center">총 0건</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <select id="public-memo-team" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="총괄팀">총괄팀</option>
+              <option value="감사팀">감사팀</option>
+              <option value="인사팀">인사팀</option>
+              <option value="이벤트팀">이벤트팀</option>
+            </select>
+            <input type="text" id="public-memo-author" placeholder="작성자 닉네임 (미입력 시 로그인 닉네임)" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+            <input type="text" id="public-memo-text" placeholder="운영진 메모 내용을 입력하세요..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="addStaffPublicMemo()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              운영진 메모 등록
+            </button>
+          </div>
+
+          <div id="staff-public-memo-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
       </div>
 
       <!-- ========================================================= -->
@@ -1473,6 +1528,14 @@
                 <i data-lucide="coins" class="w-3.5 h-3.5"></i>
                 <span>주급정산 (명예 1~3등 · 납품정산)</span>
               </button>
+              <button onclick="switchExecSubTab('webadmin')" data-exec-sub="webadmin" class="exec-sub-btn px-4 py-2 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-300 transition flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span>웹사이트관리</span>
+              </button>
+              <button onclick="switchExecSubTab('auditlog')" data-exec-sub="auditlog" class="exec-sub-btn px-4 py-2 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-300 transition flex items-center gap-1.5">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                <span>총괄 기록 채널</span>
+              </button>
             </div>
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
               <button type="button" onclick="exportAllSilvertownData()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 shadow-2xs flex items-center gap-1 transition" title="등록된 유저, 경고횟수, 명예점수 등 모든 기록을 파일로 영구 백업">
@@ -1632,6 +1695,43 @@
               <div id="payroll-archive-list" class="space-y-3"></div>
             </div>
           </div>
+
+          <!-- (4) 총괄팀 - 웹사이트관리 (디스코드 접속 유저 권한 부여 + 닉네임 영구 수정) -->
+          <div id="exec-sub-webadmin" class="exec-sub-panel hidden space-y-5">
+            <div class="glass-panel rounded-3xl p-6 shadow-cloud border border-amber-200/80 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-4 h-4 text-amber-500"></i>
+                    <span>웹사이트관리 · 디스코드 로그인 접속 유저 권한 및 닉네임 관리</span>
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    디스코드 로그인으로 접속한 유저 목록입니다. <strong>총괄 / 감사팀 / 인사팀 / 이벤트팀</strong> 권한을 부여하고, 총괄이 웹사이트 닉네임을 수정하면 계속 고정됩니다.
+                  </p>
+                </div>
+                <span id="webadmin-users-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-center">0명</span>
+              </div>
+              <div id="exec-webadmin-user-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            </div>
+          </div>
+
+          <!-- (5) 총괄팀 - 총괄 기록 채널 (누가 뭘 추가/수정/삭제했는지 기록) -->
+          <div id="exec-sub-auditlog" class="exec-sub-panel hidden space-y-5">
+            <div class="glass-panel rounded-3xl p-6 shadow-cloud border border-amber-200/80 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="history" class="w-4 h-4 text-amber-600"></i>
+                    <span>총괄 기록 채널</span>
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">누가 어떤 항목을 추가·수정·삭제했는지 서울 시간과 함께 자동으로 기록됩니다.</p>
+                </div>
+                <span id="exec-audit-log-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-center">총 0건</span>
+              </div>
+              <div id="exec-audit-log-list" class="space-y-2 max-h-[28rem] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
         </div>
       </div>
 
@@ -2643,6 +2743,10 @@
       'silvertown_audit_checklist_v1',
       'silvertown_rank_tracker_v1',
       'silvertown_game_recruits_v1',
+      'silvertown_discord_permissions_v1',
+      'silvertown_discord_nick_overrides_v1',
+      'silvertown_exec_audit_logs_v1',
+      'silvertown_staff_public_memos_v1',
       'silvertown_data_initialized_v1'
     ];
 
@@ -7177,6 +7281,507 @@ ${nextStep}`;
       document.getElementById(id).addEventListener('input', updateEventOutput);
       document.getElementById(id).addEventListener('change', updateEventOutput);
     });
+
+
+    // =========================================================================
+    // [디스코드 로그인 게이트 / 서버 탈퇴 시 화면 잠금 / 부서 권한 제어 / 닉네임 고정 / 기록 채널 / 운영진 메모]
+    // =========================================================================
+    const DISCORD_AUTH_WORKER_URL = 'https://floral-lake-23ca.xxeliv69.workers.dev';
+    const DISCORD_SESSION_STORAGE_KEY = 'silvertown_discord_session_v1';
+    const DISCORD_PERMS_STORAGE_KEY = 'silvertown_discord_permissions_v1';
+    const DISCORD_NICKS_STORAGE_KEY = 'silvertown_discord_nick_overrides_v1';
+    const EXEC_AUDIT_LOG_STORAGE_KEY = 'silvertown_exec_audit_logs_v1';
+    const STAFF_PUBLIC_MEMO_STORAGE_KEY = 'silvertown_staff_public_memos_v1';
+
+    let currentDiscordSession = JSON.parse(sessionStorage.getItem(DISCORD_SESSION_STORAGE_KEY) || localStorage.getItem(DISCORD_SESSION_STORAGE_KEY) || 'null');
+    let discordUserPermissions = JSON.parse(localStorage.getItem(DISCORD_PERMS_STORAGE_KEY) || '{}');
+    let discordNickOverrides = JSON.parse(localStorage.getItem(DISCORD_NICKS_STORAGE_KEY) || '{}');
+    let execAuditLogs = JSON.parse(localStorage.getItem(EXEC_AUDIT_LOG_STORAGE_KEY) || '[]');
+    let staffPublicMemos = JSON.parse(localStorage.getItem(STAFF_PUBLIC_MEMO_STORAGE_KEY) || '[]');
+    let guildCheckIntervalTimer = null;
+
+    function getCurrentActorLabel() {
+      if (!currentDiscordSession || !currentDiscordSession.userId) return '운영진';
+      const customNick = discordNickOverrides[currentDiscordSession.userId];
+      const displayNick = (customNick && String(customNick).trim()) ? String(customNick).trim() : (currentDiscordSession.username || '디스코드유저');
+      return `${displayNick} (#${currentDiscordSession.userId})`;
+    }
+
+    function appendExecAuditLog(actionSummary) {
+      if (isApplyingRemoteUpdate) return;
+      const actor = getCurrentActorLabel();
+      execAuditLogs.unshift({
+        id: Date.now() + Math.random(),
+        actor,
+        summary: actionSummary,
+        timestamp: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : new Date().toISOString()
+      });
+      if (execAuditLogs.length > 300) execAuditLogs = execAuditLogs.slice(0, 300);
+      localStorage.setItem(EXEC_AUDIT_LOG_STORAGE_KEY, JSON.stringify(execAuditLogs));
+      renderExecAuditLogs();
+    }
+
+    function getCurrentUserTeamPermissions() {
+      if (!currentDiscordSession || !currentDiscordSession.userId) {
+        return { exec: false, audit: false, hr: false, event: false };
+      }
+      const saved = discordUserPermissions[currentDiscordSession.userId] || {};
+      // 최초 접속 유저에게 기본 권한이 없으면 총괄 권한 부여(최초 관리자 진입 보장)
+      const hasAnyPerm = Object.keys(discordUserPermissions).length > 0;
+      if (!hasAnyPerm) {
+        discordUserPermissions[currentDiscordSession.userId] = {
+          userId: currentDiscordSession.userId,
+          discordName: currentDiscordSession.username || '디스코드유저',
+          avatar: currentDiscordSession.avatar || '',
+          exec: true,
+          audit: true,
+          hr: true,
+          event: true,
+          updatedAt: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : ''
+        };
+        localStorage.setItem(DISCORD_PERMS_STORAGE_KEY, JSON.stringify(discordUserPermissions));
+        return { exec: true, audit: true, hr: true, event: true };
+      }
+      return {
+        exec: Boolean(saved.exec),
+        audit: Boolean(saved.audit),
+        hr: Boolean(saved.hr),
+        event: Boolean(saved.event)
+      };
+    }
+
+    function applyTeamMenuVisibility() {
+      const perms = getCurrentUserTeamPermissions();
+      const map = [
+        { tab: 'executive', allowed: perms.exec || perms.audit || perms.hr || perms.event },
+        { tab: 'audit', allowed: perms.exec || perms.audit },
+        { tab: 'hr', allowed: perms.exec || perms.hr },
+        { tab: 'event', allowed: perms.exec || perms.event }
+      ];
+      map.forEach(item => {
+        const btn = document.querySelector(`.nav-btn[data-tab="${item.tab}"]`);
+        if (btn) {
+          btn.classList.toggle('hidden', !item.allowed);
+        }
+      });
+
+      const webadminBtn = document.querySelector('.exec-sub-btn[data-exec-sub="webadmin"]');
+      const auditlogBtn = document.querySelector('.exec-sub-btn[data-exec-sub="auditlog"]');
+      if (webadminBtn) webadminBtn.classList.toggle('hidden', !perms.exec);
+      if (auditlogBtn) auditlogBtn.classList.toggle('hidden', !perms.exec);
+    }
+
+    function lockDashboardWithGate(titleText, descText, showLoginBtn = true) {
+      const overlay = document.getElementById('discord-gate-overlay');
+      const titleEl = document.getElementById('discord-gate-title');
+      const descEl = document.getElementById('discord-gate-desc');
+      const actionsEl = document.getElementById('discord-gate-actions');
+      const sidebarEl = document.getElementById('sidebar');
+      const mainEl = document.querySelector('main');
+
+      if (sidebarEl) sidebarEl.classList.add('hidden');
+      if (mainEl) mainEl.classList.add('hidden');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+      if (titleEl) titleEl.textContent = titleText;
+      if (descEl) descEl.textContent = descText;
+      if (actionsEl) actionsEl.classList.toggle('hidden', !showLoginBtn);
+      lucide.createIcons();
+    }
+
+    function unlockDashboardGate() {
+      const overlay = document.getElementById('discord-gate-overlay');
+      const sidebarEl = document.getElementById('sidebar');
+      const mainEl = document.querySelector('main');
+
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+      if (sidebarEl) sidebarEl.classList.remove('hidden');
+      if (mainEl) mainEl.classList.remove('hidden');
+
+      applyTeamMenuVisibility();
+      renderStaffPublicMemos();
+      renderExecWebAdminUsers();
+      renderExecAuditLogs();
+      lucide.createIcons();
+    }
+
+    window.startDiscordOAuthLogin = function() {
+      window.location.href = `${DISCORD_AUTH_WORKER_URL}/api/auth/discord`;
+    };
+
+    async function syncSessionToFirebase(sessionObj, isActive) {
+      const baseUrl = (typeof activeCloudUrl !== 'undefined' && activeCloudUrl)
+        ? activeCloudUrl
+        : 'https://silvertown-web-default-rtdb.asia-southeast1.firebasedatabase.app';
+      if (!sessionObj || !sessionObj.userId) return;
+      try {
+        if (isActive) {
+          await fetch(`${baseUrl}/silvertown_active_sessions/${encodeURIComponent(sessionObj.userId)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userId: sessionObj.userId,
+              discordName: sessionObj.username || '디스코드유저',
+              customNick: discordNickOverrides[sessionObj.userId] || '',
+              updatedAt: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : new Date().toISOString()
+            })
+          });
+        } else {
+          await fetch(`${baseUrl}/silvertown_active_sessions/${encodeURIComponent(sessionObj.userId)}.json`, {
+            method: 'DELETE'
+          });
+        }
+      } catch (_) {}
+    }
+
+    async function revokeSessionAndLock(reasonMessage) {
+      const prev = currentDiscordSession;
+      currentDiscordSession = null;
+      sessionStorage.removeItem(DISCORD_SESSION_STORAGE_KEY);
+      localStorage.removeItem(DISCORD_SESSION_STORAGE_KEY);
+      if (prev && prev.userId) {
+        await syncSessionToFirebase(prev, false);
+      }
+      lockDashboardWithGate(
+        '접근이 제한되었습니다',
+        reasonMessage || '실버타운 디스코드 서버에 가입되어 있지 않거나 서버에서 나가셨습니다.',
+        true
+      );
+    }
+
+    async function verifyDiscordGuildMembership(userId) {
+      if (!userId) return false;
+      try {
+        const res = await fetch(`${DISCORD_AUTH_WORKER_URL}/api/auth/check?userId=${encodeURIComponent(userId)}&_t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        return Boolean(data && data.inGuild);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function initDiscordAuthGate() {
+      const params = new URLSearchParams(window.location.search);
+      const authError = params.get('auth_error');
+      const encodedSession = params.get('discord_session');
+
+      if (encodedSession) {
+        try {
+          const decodedJson = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(encodedSession)))));
+          if (decodedJson && decodedJson.userId) {
+            currentDiscordSession = decodedJson;
+            sessionStorage.setItem(DISCORD_SESSION_STORAGE_KEY, JSON.stringify(currentDiscordSession));
+            localStorage.setItem(DISCORD_SESSION_STORAGE_KEY, JSON.stringify(currentDiscordSession));
+
+            if (!discordUserPermissions[currentDiscordSession.userId]) {
+              const isFirstEver = Object.keys(discordUserPermissions).length === 0;
+              discordUserPermissions[currentDiscordSession.userId] = {
+                userId: currentDiscordSession.userId,
+                discordName: currentDiscordSession.username || '디스코드유저',
+                avatar: currentDiscordSession.avatar || '',
+                exec: isFirstEver,
+                audit: isFirstEver,
+                hr: isFirstEver,
+                event: isFirstEver,
+                updatedAt: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : ''
+              };
+              localStorage.setItem(DISCORD_PERMS_STORAGE_KEY, JSON.stringify(discordUserPermissions));
+            } else {
+              discordUserPermissions[currentDiscordSession.userId].discordName = currentDiscordSession.username || discordUserPermissions[currentDiscordSession.userId].discordName;
+              localStorage.setItem(DISCORD_PERMS_STORAGE_KEY, JSON.stringify(discordUserPermissions));
+            }
+
+            if (!discordNickOverrides[currentDiscordSession.userId]) {
+              discordNickOverrides[currentDiscordSession.userId] = currentDiscordSession.username || '디스코드유저';
+              localStorage.setItem(DISCORD_NICKS_STORAGE_KEY, JSON.stringify(discordNickOverrides));
+            }
+
+            await syncSessionToFirebase(currentDiscordSession, true);
+          }
+        } catch (_) {}
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (authError) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        if (authError === 'not_in_guild') {
+          await revokeSessionAndLock('실버타운 디스코드 서버에 가입된 멤버만 이용할 수 있습니다.');
+          return;
+        }
+        lockDashboardWithGate('디스코드 로그인 필요', '디스코드 인증 중 문제가 발생했습니다. 다시 로그인해 주세요.', true);
+        return;
+      }
+
+      if (!currentDiscordSession || !currentDiscordSession.userId) {
+        lockDashboardWithGate('디스코드 로그인이 필요합니다', '실버타운 디스코드 서버 멤버만 사이트를 이용할 수 있습니다.', true);
+        return;
+      }
+
+      const stillInGuild = await verifyDiscordGuildMembership(currentDiscordSession.userId);
+      if (!stillInGuild) {
+        await revokeSessionAndLock('실버타운 디스코드 서버에서 나가셨거나 멤버가 아니므로 화면이 잠겼습니다.');
+        return;
+      }
+
+      await syncSessionToFirebase(currentDiscordSession, true);
+      unlockDashboardGate();
+
+      if (guildCheckIntervalTimer) clearInterval(guildCheckIntervalTimer);
+      guildCheckIntervalTimer = setInterval(async () => {
+        if (!currentDiscordSession || !currentDiscordSession.userId) return;
+        const ok = await verifyDiscordGuildMembership(currentDiscordSession.userId);
+        if (!ok) {
+          await revokeSessionAndLock('실버타운 디스코드 서버에서 나가셨으므로 사이트가 차단되었습니다.');
+        }
+      }, 25000);
+    }
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && currentDiscordSession && currentDiscordSession.userId) {
+        const ok = await verifyDiscordGuildMembership(currentDiscordSession.userId);
+        if (!ok) {
+          await revokeSessionAndLock('실버타운 디스코드 서버에서 나가셨으므로 사이트가 차단되었습니다.');
+        }
+      }
+    });
+
+    // 총괄: 웹사이트관리 (접속 유저 권한 부여 + 닉네임 고정 수정)
+    window.toggleDiscordUserTeamPerm = function(userId, teamKey) {
+      const perms = getCurrentUserTeamPermissions();
+      if (!perms.exec) {
+        showToast('총괄 권한이 있는 사용자만 권한을 변경할 수 있습니다.');
+        return;
+      }
+      if (!discordUserPermissions[userId]) {
+        discordUserPermissions[userId] = { userId, discordName: '디스코드유저', exec: false, audit: false, hr: false, event: false };
+      }
+      discordUserPermissions[userId][teamKey] = !discordUserPermissions[userId][teamKey];
+      discordUserPermissions[userId].updatedAt = typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : '';
+      localStorage.setItem(DISCORD_PERMS_STORAGE_KEY, JSON.stringify(discordUserPermissions));
+      appendExecAuditLog(`디스코드 유저(#${userId})의 [${teamKey}] 권한을 ${discordUserPermissions[userId][teamKey] ? '부여' : '해제'}했습니다.`);
+      applyTeamMenuVisibility();
+      renderExecWebAdminUsers();
+      showToast('권한 설정이 저장되었습니다.', 'success');
+    };
+
+    window.saveFixedDiscordNickname = function(userId) {
+      const perms = getCurrentUserTeamPermissions();
+      if (!perms.exec) {
+        showToast('총괄 권한이 있는 사용자만 닉네임을 수정할 수 있습니다.');
+        return;
+      }
+      const inputEl = document.getElementById(`fixed-nick-input-${userId}`);
+      if (!inputEl) return;
+      const newNick = inputEl.value.trim();
+      if (!newNick) {
+        showToast('고정할 닉네임을 입력해주세요.');
+        return;
+      }
+      discordNickOverrides[userId] = newNick;
+      localStorage.setItem(DISCORD_NICKS_STORAGE_KEY, JSON.stringify(discordNickOverrides));
+      if (currentDiscordSession && String(currentDiscordSession.userId) === String(userId)) {
+        currentDiscordSession.displayNickname = newNick;
+        sessionStorage.setItem(DISCORD_SESSION_STORAGE_KEY, JSON.stringify(currentDiscordSession));
+        localStorage.setItem(DISCORD_SESSION_STORAGE_KEY, JSON.stringify(currentDiscordSession));
+      }
+      appendExecAuditLog(`디스코드 유저(#${userId})의 웹사이트 고정 닉네임을 '${newNick}'(으)로 수정했습니다.`);
+      renderExecWebAdminUsers();
+      showToast(`닉네임 '${newNick}'이(가) 고정 저장되었습니다.`, 'success');
+    };
+
+    function renderExecWebAdminUsers() {
+      const listEl = document.getElementById('exec-webadmin-user-list');
+      const countEl = document.getElementById('webadmin-users-count');
+      if (!listEl) return;
+
+      const allIds = new Set([
+        ...Object.keys(discordUserPermissions),
+        ...Object.keys(discordNickOverrides),
+        ...(currentDiscordSession && currentDiscordSession.userId ? [String(currentDiscordSession.userId)] : [])
+      ]);
+      const userIds = Array.from(allIds).filter(Boolean);
+      if (countEl) countEl.textContent = `${userIds.length}명`;
+
+      if (userIds.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-slate-50 text-center text-xs text-slate-400">디스코드 로그인으로 접속한 유저 기록이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = userIds.map(uid => {
+        const permObj = discordUserPermissions[uid] || { exec: false, audit: false, hr: false, event: false };
+        const discordBaseName = permObj.discordName || (currentDiscordSession && String(currentDiscordSession.userId) === uid ? currentDiscordSession.username : '디스코드유저');
+        const fixedNick = discordNickOverrides[uid] || discordBaseName;
+
+        const teamBtns = [
+          { key: 'exec', label: '총괄' },
+          { key: 'audit', label: '감사팀' },
+          { key: 'hr', label: '인사팀' },
+          { key: 'event', label: '이벤트팀' }
+        ].map(tb => {
+          const active = Boolean(permObj[tb.key]);
+          return `
+            <button type="button" onclick="toggleDiscordUserTeamPerm('${uid}', '${tb.key}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-amber-500 text-white border-amber-500 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-amber-300'}">
+              ${tb.label} ${active ? '✓' : ''}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs text-slate-400">디스코드 원본: <strong class="text-slate-600">${discordBaseName}</strong> · #${uid}</p>
+                <p class="text-sm font-bold text-slate-800 mt-0.5">고정 닉네임: <span class="text-indigo-700">${fixedNick}</span></p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input id="fixed-nick-input-${uid}" type="text" value="${fixedNick}" placeholder="고정 닉네임 입력" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-300" />
+              <button type="button" onclick="saveFixedDiscordNickname('${uid}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0">
+                닉네임 고정
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <p class="text-[11px] font-bold text-slate-500 mb-2">관리채널 접근 권한 부여</p>
+              <div class="flex flex-wrap gap-1.5">${teamBtns}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 총괄 기록 채널 렌더링
+    function renderExecAuditLogs() {
+      const listEl = document.getElementById('exec-audit-log-list');
+      const countEl = document.getElementById('exec-audit-log-count');
+      if (!listEl) return;
+      if (countEl) countEl.textContent = `총 ${execAuditLogs.length}건`;
+
+      if (execAuditLogs.length === 0) {
+        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-slate-50 text-center text-xs text-slate-400">아직 기록된 변경/추가 이력이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = execAuditLogs.map(log => `
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="space-y-0.5">
+            <p class="font-bold text-slate-800">${log.summary}</p>
+            <p class="text-[11px] text-indigo-700 font-semibold">실행자: ${log.actor}</p>
+          </div>
+          <span class="text-[10px] text-slate-400 shrink-0">${log.timestamp}</span>
+        </div>
+      `).join('');
+    }
+
+    // 유저보드 - 운영진 메모 (총괄팀 / 감사팀 / 인사팀 / 이벤트팀 + 누가 적었는지 기록)
+    window.addStaffPublicMemo = function() {
+      const team = document.getElementById('public-memo-team')?.value || '총괄팀';
+      const authorInput = document.getElementById('public-memo-author');
+      const textInput = document.getElementById('public-memo-text');
+      const rawAuthor = (authorInput?.value || '').trim();
+      const memoText = (textInput?.value || '').trim();
+
+      if (!memoText) {
+        showToast('메모 내용을 입력해주세요.');
+        return;
+      }
+
+      const defaultNick = (currentDiscordSession && currentDiscordSession.userId)
+        ? (discordNickOverrides[currentDiscordSession.userId] || currentDiscordSession.username || '운영진')
+        : '운영진';
+      const authorName = rawAuthor || defaultNick;
+
+      staffPublicMemos.unshift({
+        id: Date.now(),
+        team,
+        author: authorName,
+        content: memoText,
+        createdAt: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : new Date().toISOString()
+      });
+
+      if (textInput) textInput.value = '';
+      localStorage.setItem(STAFF_PUBLIC_MEMO_STORAGE_KEY, JSON.stringify(staffPublicMemos));
+      appendExecAuditLog(`[유저보드·운영진메모] ${team} 메모 등록: "${memoText.slice(0, 30)}"`);
+      renderStaffPublicMemos();
+      showToast('운영진 메모가 등록되었습니다.', 'success');
+    };
+
+    window.deleteStaffPublicMemo = function(id) {
+      const target = staffPublicMemos.find(m => m.id === id);
+      staffPublicMemos = staffPublicMemos.filter(m => m.id !== id);
+      localStorage.setItem(STAFF_PUBLIC_MEMO_STORAGE_KEY, JSON.stringify(staffPublicMemos));
+      appendExecAuditLog(`[유저보드·운영진메모] ${target ? target.team : '운영진'} 메모 삭제`);
+      renderStaffPublicMemos();
+      showToast('운영진 메모가 삭제되었습니다.');
+    };
+
+    function renderStaffPublicMemos() {
+      const listEl = document.getElementById('staff-public-memo-list');
+      const countEl = document.getElementById('staff-public-memo-count');
+      if (!listEl) return;
+      if (countEl) countEl.textContent = `총 ${staffPublicMemos.length}건`;
+
+      if (staffPublicMemos.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-slate-50 text-center text-xs text-slate-400">등록된 운영진 메모가 없습니다.</div>`;
+        return;
+      }
+
+      const badgeMap = {
+        '총괄팀': 'bg-amber-100 text-amber-800',
+        '감사팀': 'bg-rose-100 text-rose-700',
+        '인사팀': 'bg-sky-100 text-sky-700',
+        '이벤트팀': 'bg-violet-100 text-violet-700'
+      };
+
+      listEl.innerHTML = staffPublicMemos.map(m => `
+        <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg ${badgeMap[m.team] || 'bg-slate-100 text-slate-700'}">${m.team}</span>
+                <span class="text-xs font-bold text-slate-700">작성자: ${m.author}</span>
+              </div>
+              <button type="button" onclick="deleteStaffPublicMemo(${m.id})" class="text-slate-400 hover:text-rose-500 p-1 transition" title="삭제">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${m.content}</p>
+          </div>
+          <p class="text-[10px] text-slate-400">${m.createdAt}</p>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // 주요 수정/추가/삭제 동작 총괄 기록 채널 자동 기록 연동
+    (function hookGlobalActionAuditLogs() {
+      const wrapIfExists = (fnName, formatter) => {
+        if (typeof window[fnName] === 'function') {
+          const orig = window[fnName];
+          window[fnName] = function(...args) {
+            const res = orig.apply(this, args);
+            try {
+              appendExecAuditLog(formatter(args));
+            } catch (_) {}
+            return res;
+          };
+        }
+      };
+
+      wrapIfExists('changeUserRank', ([uid, rank]) => `직원(ID:${uid}) 직급을 '${rank}'(으)로 변경`);
+      wrapIfExists('expelUser', ([uid]) => `직원(ID:${uid}) 추방/삭제 처리`);
+      wrapIfExists('settleWeeklyHonorPoints', () => '주간 명예점수 정산 실행');
+      wrapIfExists('completeWeeklyPayrollSettlement', () => '주급/납품 정산 완료 처리');
+    })();
+
+    initDiscordAuthGate();
 
     // =========================================================================
     // 초기 렌더링 실행
