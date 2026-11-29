@@ -586,37 +586,37 @@
       <!-- 1. 전체 현황 및 협업 보드 (Overview) + [실버타운 직업별 배정 현황] + [전체 유저채널] -->
       <!-- ========================================================= -->
       <div id="tab-overview" class="tab-content space-y-6">
-        <!-- [변경] 실버타운 메인 자동 슬라이드 배너 3장 (사진 절대 안 잘리고 원본 비율 100% 전체 표시) -->
-        <div class="glass-panel rounded-3xl p-2.5 sm:p-3 shadow-cloud relative overflow-hidden group">
-          <div id="hero-banner-slider" class="relative w-full rounded-2xl overflow-hidden bg-slate-50/70">
+        <!-- [변경] 실버타운 메인 자동 슬라이드 배너 3장 (원본 화질 · 직사각형 전체 무잘림 표시) -->
+        <div class="glass-panel rounded-3xl p-2 sm:p-2.5 shadow-cloud relative overflow-hidden group">
+          <div id="hero-banner-slider" class="relative w-full rounded-2xl overflow-hidden bg-transparent">
             <!-- 슬라이드 1 (https://ibb.co/4RD7n916) -->
             <div class="hero-slide w-full transition-opacity duration-700 opacity-100 z-10" data-slide-idx="0">
               <img
-                src="https://i.ibb.co/4RD7n916/banner1.png"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
                 data-ibb-page="https://ibb.co/4RD7n916"
-                onerror="resolveIbbImage(this)"
                 alt="실버타운 배너 1"
-                class="w-full h-auto object-contain mx-auto block rounded-2xl"
+                style="width:100%; height:auto; max-height:none; object-fit:contain;"
+                class="w-full h-auto block rounded-2xl"
               />
             </div>
             <!-- 슬라이드 2 (https://ibb.co/DHZHRxWC) -->
             <div class="hero-slide hidden w-full transition-opacity duration-700 opacity-0 z-0 pointer-events-none" data-slide-idx="1">
               <img
-                src="https://i.ibb.co/DHZHRxWC/banner2.png"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
                 data-ibb-page="https://ibb.co/DHZHRxWC"
-                onerror="resolveIbbImage(this)"
                 alt="실버타운 배너 2"
-                class="w-full h-auto object-contain mx-auto block rounded-2xl"
+                style="width:100%; height:auto; max-height:none; object-fit:contain;"
+                class="w-full h-auto block rounded-2xl"
               />
             </div>
             <!-- 슬라이드 3 (https://ibb.co/6RL9zQMj) -->
             <div class="hero-slide hidden w-full transition-opacity duration-700 opacity-0 z-0 pointer-events-none" data-slide-idx="2">
               <img
-                src="https://i.ibb.co/6RL9zQMj/banner3.png"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
                 data-ibb-page="https://ibb.co/6RL9zQMj"
-                onerror="resolveIbbImage(this)"
                 alt="실버타운 배너 3"
-                class="w-full h-auto object-contain mx-auto block rounded-2xl"
+                style="width:100%; height:auto; max-height:none; object-fit:contain;"
+                class="w-full h-auto block rounded-2xl"
               />
             </div>
 
@@ -5155,7 +5155,7 @@
       }
     };
 
-    // ibb.co 공유 링크(https://ibb.co/...)에서 실제 이미지 직링크를 자동 추출하는 폴백 로더
+    // ibb.co 공유 링크(https://ibb.co/...)에서 원본 고화질 직사각형 이미지 직링크를 추출하는 로더
     window.resolveIbbImage = async function(imgEl) {
       if (!imgEl || imgEl.dataset.ibbTried === '1') return;
       imgEl.dataset.ibbTried = '1';
@@ -5163,32 +5163,25 @@
       if (!pageUrl) return;
       const id = pageUrl.split('/').filter(Boolean).pop();
 
-      // 1차: 대표 확장자(.jpg, .webp, .jpeg, .gif) 순차 시도
-      const candidates = [
-        `https://i.ibb.co/${id}/image.jpg`,
-        `https://i.ibb.co/${id}/image.webp`,
-        `https://i.ibb.co/${id}/image.jpeg`,
-        `https://i.ibb.co/${id}/image.gif`
-      ];
-      for (const cand of candidates) {
-        try {
-          const ok = await new Promise(res => {
-            const probe = new Image();
-            probe.onload = () => res(true);
-            probe.onerror = () => res(false);
-            probe.src = cand;
-          });
-          if (ok) {
-            imgEl.src = cand;
-            return;
-          }
-        } catch (_) {}
-      }
+      const applyOriginalImage = (url) => {
+        if (!url) return;
+        // 썸네일 접미사(.md.png, .th.jpg 등)가 붙어있다면 제거하여 원본 고화질 전체 비율 URL 생성
+        const fullResUrl = url.replace(/\.(md|th)\.(png|jpe?g|webp|gif)$/i, '.$2');
+        const probe = new Image();
+        probe.onload = () => {
+          imgEl.src = fullResUrl;
+        };
+        probe.onerror = () => {
+          imgEl.src = url;
+        };
+        probe.src = fullResUrl;
+      };
 
-      // 2차: 공개 CORS 프록시들로 ibb.co 페이지의 og:image 메타태그 추출
+      // 1차: 공개 CORS 프록시들로 ibb.co 페이지에서 실제 원본 이미지 URL 추출 (og:image / 본문 i.ibb.co 원본)
       const proxies = [
         `https://api.allorigins.win/get?url=${encodeURIComponent(pageUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(pageUrl)}`
+        `https://corsproxy.io/?${encodeURIComponent(pageUrl)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(pageUrl)}`
       ];
       for (const proxyUrl of proxies) {
         try {
@@ -5200,15 +5193,48 @@
             const parsed = JSON.parse(rawText);
             if (parsed && parsed.contents) htmlContent = parsed.contents;
           } catch (_) {}
-          const match = htmlContent.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-                     || htmlContent.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-          if (match && match[1]) {
-            imgEl.src = match[1];
+
+          const ogMatch = htmlContent.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+                       || htmlContent.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+          if (ogMatch && ogMatch[1]) {
+            applyOriginalImage(ogMatch[1]);
+            return;
+          }
+
+          const directRegex = new RegExp(`https:\\/\\/i\\.ibb\\.co\\/${id}\\/[^"'\\s>]+`, 'i');
+          const directMatch = htmlContent.match(directRegex);
+          if (directMatch && directMatch[0]) {
+            applyOriginalImage(directMatch[0]);
             return;
           }
         } catch (_) {}
       }
+
+      // 2차 폴백: 일반 파일명(.png, .jpg, .webp) 순차 확인
+      const fallbacks = [
+        `https://i.ibb.co/${id}/image.png`,
+        `https://i.ibb.co/${id}/image.jpg`,
+        `https://i.ibb.co/${id}/image.webp`
+      ];
+      for (const fb of fallbacks) {
+        const ok = await new Promise(res => {
+          const probe = new Image();
+          probe.onload = () => res(probe.naturalWidth > 10 && probe.naturalHeight > 10);
+          probe.onerror = () => res(false);
+          probe.src = fb;
+        });
+        if (ok) {
+          imgEl.src = fb;
+          return;
+        }
+      }
     };
+
+    function initAllIbbImages() {
+      document.querySelectorAll('img[data-ibb-page]').forEach(img => {
+        resolveIbbImage(img);
+      });
+    }
 
     // 메인 배너 자동 슬라이드 (4.5초마다 자동 전환)
     let heroCurrentSlide = 0;
@@ -5241,6 +5267,7 @@
 
     window.stepHeroSlide = function(delta) {
       goToHeroSlide(heroCurrentSlide + delta);
+      initAllIbbImages();
       restartHeroAutoSlide();
     };
 
