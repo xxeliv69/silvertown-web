@@ -7430,30 +7430,51 @@ ${nextStep}`;
     window.startDiscordOAuthLogin = function() {
       const btn = document.querySelector('#discord-gate-actions button');
       const descEl = document.getElementById('discord-gate-desc');
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>디스코드 인증 페이지로 이동중...</span>';
-      }
-      if (descEl) {
-        descEl.textContent = '디스코드 로그인 화면으로 이동하고 있습니다. 잠시만 기다려 주세요.';
-      }
+      const actionsEl = document.getElementById('discord-gate-actions');
       const returnTo = encodeURIComponent(window.location.href.split('?')[0]);
       const authUrl = `${DISCORD_AUTH_WORKER_URL}/api/auth/discord?return_to=${returnTo}`;
-      try {
-        window.location.assign(authUrl);
-      } catch (_) {
-        window.location.href = authUrl;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>디스코드 로그인 창 여는 중...</span>';
       }
+      if (descEl) {
+        descEl.innerHTML = `디스코드 인증을 진행 중입니다. 창이 뜨지 않으면 <a href="${authUrl}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-bold">여기를 눌러 인증 창 열기</a>를 선택해 주세요.`;
+      }
+
+      if (actionsEl && !document.getElementById('discord-direct-open-link')) {
+        const linkEl = document.createElement('a');
+        linkEl.id = 'discord-direct-open-link';
+        linkEl.href = authUrl;
+        linkEl.target = '_blank';
+        linkEl.rel = 'noopener noreferrer';
+        linkEl.className = 'block w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition';
+        linkEl.textContent = '창이 안 뜨면 새 창에서 디스코드 인증 열기';
+        actionsEl.appendChild(linkEl);
+      }
+
+      let popup = null;
+      try {
+        popup = window.open(authUrl, 'silvertown_discord_login', 'width=520,height=720,noopener=no');
+      } catch (_) {
+        popup = null;
+      }
+
+      if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+        try {
+          window.location.assign(authUrl);
+        } catch (_) {
+          window.location.href = authUrl;
+        }
+      }
+
       setTimeout(() => {
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>디스코드로 로그인</span>';
           if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-        if (descEl) {
-          descEl.innerHTML = `인증 서버(${DISCORD_AUTH_WORKER_URL}) 응답이 지연되고 있습니다. <a href="${authUrl}" class="text-indigo-600 underline font-bold">직접 인증 페이지 열기</a>`;
-        }
-      }, 3000);
+      }, 2000);
     };
 
     async function syncSessionToFirebase(sessionObj, isActive) {
