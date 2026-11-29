@@ -482,11 +482,6 @@
             </div>
           </div>
 
-          <button data-tab="game-recruit" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition-all text-left">
-            <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-500 shrink-0"></i>
-            <span>게임모집</span>
-          </button>
-
           <!-- 운영진 전용 (기존 부서별 업무 매뉴얼 + 유저(직원) 신규 등록 이동 배치) -->
           <div class="pt-3 pb-1 px-3">
             <p class="text-[11px] font-bold text-slate-400 tracking-wider">운영진 전용</p>
@@ -586,57 +581,6 @@
       <!-- 1. 전체 현황 및 협업 보드 (Overview) + [실버타운 직업별 배정 현황] + [전체 유저채널] -->
       <!-- ========================================================= -->
       <div id="tab-overview" class="tab-content space-y-6">
-        <!-- [변경] 실버타운 메인 자동 슬라이드 배너 3장 (원본 화질 · 직사각형 전체 무잘림 표시) -->
-        <div class="glass-panel rounded-3xl p-2 sm:p-2.5 shadow-cloud relative overflow-hidden group">
-          <div id="hero-banner-slider" class="relative w-full rounded-2xl overflow-hidden bg-transparent">
-            <!-- 슬라이드 1 (https://ibb.co/4RD7n916) -->
-            <div class="hero-slide w-full transition-opacity duration-700 opacity-100 z-10" data-slide-idx="0">
-              <img
-                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                data-ibb-page="https://ibb.co/4RD7n916"
-                alt="실버타운 배너 1"
-                style="width:100%; height:auto; max-height:none; object-fit:contain;"
-                class="w-full h-auto block rounded-2xl"
-              />
-            </div>
-            <!-- 슬라이드 2 (https://ibb.co/DHZHRxWC) -->
-            <div class="hero-slide hidden w-full transition-opacity duration-700 opacity-0 z-0 pointer-events-none" data-slide-idx="1">
-              <img
-                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                data-ibb-page="https://ibb.co/DHZHRxWC"
-                alt="실버타운 배너 2"
-                style="width:100%; height:auto; max-height:none; object-fit:contain;"
-                class="w-full h-auto block rounded-2xl"
-              />
-            </div>
-            <!-- 슬라이드 3 (https://ibb.co/6RL9zQMj) -->
-            <div class="hero-slide hidden w-full transition-opacity duration-700 opacity-0 z-0 pointer-events-none" data-slide-idx="2">
-              <img
-                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                data-ibb-page="https://ibb.co/6RL9zQMj"
-                alt="실버타운 배너 3"
-                style="width:100%; height:auto; max-height:none; object-fit:contain;"
-                class="w-full h-auto block rounded-2xl"
-              />
-            </div>
-
-            <!-- 좌우 수동 전환 버튼 -->
-            <button type="button" onclick="stepHeroSlide(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="이전 배너">
-              <i data-lucide="chevron-left" class="w-5 h-5"></i>
-            </button>
-            <button type="button" onclick="stepHeroSlide(1)" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="다음 배너">
-              <i data-lucide="chevron-right" class="w-5 h-5"></i>
-            </button>
-
-            <!-- 하단 인디케이터 점 (3개) -->
-            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/35 backdrop-blur-xs">
-              <button type="button" onclick="goToHeroSlide(0)" class="hero-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></button>
-              <button type="button" onclick="goToHeroSlide(1)" class="hero-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all"></button>
-              <button type="button" onclick="goToHeroSlide(2)" class="hero-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all"></button>
-            </div>
-          </div>
-        </div>
-
         <!-- [변경] 실버타운 직업별 배정 현황 (기존 총괄팀/감사팀/인사팀/이벤트팀 4개 카드 대체) -->
         <div class="glass-panel rounded-3xl p-6 shadow-cloud">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -1157,119 +1101,6 @@
           <div class="flex items-center gap-3 p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 text-xs text-slate-600">
             <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0"></i>
             <span>상세 출석 인정 시간·일수 기준은 전달해 주시는 내용에 맞춰 바로 업데이트할 수 있도록 준비되어 있습니다.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========================================================= -->
-      <!-- G-0. 게임모집 채널 (달력 + 날짜별 등록 게임 하이라이트 + 게임 등록) -->
-      <!-- ========================================================= -->
-      <div id="tab-game-recruit" class="tab-content hidden space-y-6">
-        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-cloud border-l-4 border-l-violet-500">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold mb-2">
-                <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> GAME RECRUITMENT BOARD
-              </span>
-              <h2 class="text-2xl font-bold text-slate-800">실버타운 게임모집</h2>
-              <p class="text-sm text-slate-500 mt-1">달력에서 원하는 날짜를 클릭해 모집 중인 게임을 확인하거나 새 게임 파티를 등록하세요.</p>
-            </div>
-            <span id="game-recruit-total-badge" class="px-3.5 py-2 rounded-2xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-700 self-start sm:self-center">
-              전체 모집 0건
-            </span>
-          </div>
-        </div>
-
-        <!-- 선택된 날짜에 등록된 게임 눈에 띄게 표시하는 상단 강조 보드 -->
-        <div class="glass-panel rounded-3xl p-6 shadow-cloud border-2 border-violet-200/90 bg-gradient-to-r from-violet-50/60 via-white to-indigo-50/50">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <span class="w-8 h-8 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-xs shrink-0">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-              </span>
-              <div>
-                <h3 id="game-selected-date-heading" class="text-base sm:text-lg font-bold text-slate-800">선택 날짜 등록된 게임</h3>
-                <p class="text-xs text-slate-500">달력에서 날짜를 선택하면 해당 날짜에 등록된 게임 모집 내역이 크게 표시됩니다.</p>
-              </div>
-            </div>
-            <span id="game-selected-date-count" class="text-xs font-bold px-3 py-1 rounded-full bg-violet-600 text-white self-start sm:self-center">0건 등록됨</span>
-          </div>
-
-          <div id="game-selected-date-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-
-        <!-- 달력 + 해당 날짜 게임 등록 폼 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- 월간 게임모집 달력 -->
-          <div class="lg:col-span-6 glass-panel rounded-3xl p-6 shadow-cloud">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                <i data-lucide="calendar" class="w-4 h-4 text-violet-600"></i>
-                <span id="game-cal-month-label">2026년 11월</span>
-              </h3>
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="game-cal-prev" class="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <button type="button" id="game-cal-today" class="px-2.5 py-1 rounded-xl bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100 transition">
-                  오늘
-                </button>
-                <button type="button" id="game-cal-next" class="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 mb-2">
-              <span class="text-rose-400">일</span>
-              <span>월</span>
-              <span>화</span>
-              <span>수</span>
-              <span>목</span>
-              <span>금</span>
-              <span class="text-sky-500">토</span>
-            </div>
-            <div id="game-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
-            <p class="mt-3 text-[11px] text-slate-400">날짜를 클릭하면 해당 날짜에 게임을 등록하고 등록된 게임을 바로 볼 수 있습니다.</p>
-          </div>
-
-          <!-- 게임 등록 입력 폼 -->
-          <div class="lg:col-span-6 glass-panel rounded-3xl p-6 shadow-cloud flex flex-col justify-between">
-            <div class="space-y-3.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                  <i data-lucide="plus-circle" class="w-4 h-4 text-violet-600"></i>
-                  <span>선택 날짜에 게임 등록하기</span>
-                </h3>
-                <span id="game-form-date-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-violet-100 text-violet-800"></span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">게임이름 *</label>
-                  <input type="text" id="game-input-title" placeholder="예: 롤 내전 / 발로란트 / 배그 / 마인크래프트" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">모집인원 *</label>
-                  <input type="text" id="game-input-players" placeholder="예: 5명 / 4명 모집 (현재 2명)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">게임시간 *</label>
-                <input type="text" id="game-input-time" placeholder="예: 오후 9시 ~ 11시 / 21:00 시작" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">기타 내용</label>
-                <textarea id="game-input-note" rows="3" placeholder="예: 티어 무관 즐겜, 디스코드 음성채널 참여 필수, 주최자 닉네임 등 자유롭게 작성하세요..." class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300 resize-none"></textarea>
-              </div>
-            </div>
-
-            <button type="button" id="add-game-recruit-btn" class="mt-4 w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
-              <i data-lucide="gamepad-2" class="w-4 h-4"></i>
-              <span>선택한 날짜에 게임 모집 등록하기</span>
-            </button>
           </div>
         </div>
       </div>
@@ -5101,7 +4932,6 @@
       { team: '직급기준', tab: 'rank-rule', category: '직급 승진 및 활동 기준', text: '본부장 100,000 부장 75,000 차장 55,000 과장 38,000 대리 24,000 주임 12,000 사원 4,000 수습사원 인턴 0~3,999, 주간 활동 점수 1,000점 이상 유지, 특별권한 200,000점' },
       { team: '회사주급', tab: 'salary-rule', category: '주급 및 정산 기준', text: '실버타운 회사주급 지급 기준, 정산 산정 방식 및 지급 일정 안내' },
       { team: '출석기준', tab: 'attendance-rule', category: '출석 및 휴가 기준', text: '주간 출석 인정 기준 및 휴가 신청 시 미접속 예외 처리 기준' },
-      { team: '게임모집', tab: 'game-recruit', category: '게임 파티 모집 달력', text: '날짜별 게임 모집 일정 확인 및 게임이름, 모집인원, 게임시간, 기타 내용 등록' },
       { team: '유저(직원) 신규 등록', tab: 'user-register', category: '신규 직원 등록 및 명단', text: '신규 직원 고유번호 및 닉네임 등록, 등록된 회사 직원 정보 명단 확인' },
 
       { team: '총괄팀', tab: 'executive', category: '회사 운영 총괄', text: '회사 전체 운영 및 관리, 회사의 지속적인 활동과 원활한 운영을 위한 전체적인 관리' },
