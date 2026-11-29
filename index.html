@@ -384,8 +384,14 @@
   <!-- 모바일 상단 헤더 -->
   <header class="lg:hidden sticky top-0 z-30 glass-panel border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-slate-100 to-indigo-100 border border-white shadow-sm flex items-center justify-center text-indigo-600">
-        <i data-lucide="cloud" class="w-5 h-5"></i>
+      <div class="w-9 h-9 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img
+          src="https://i.ibb.co/XZHjn9C8/logo.png"
+          data-ibb-page="https://ibb.co/XZHjn9C8"
+          onerror="resolveIbbImage(this)"
+          alt="실버타운 로고"
+          class="w-full h-full object-contain"
+        />
       </div>
       <div>
         <h1 class="text-base font-bold text-slate-800 tracking-tight">실버타운</h1>
@@ -407,8 +413,14 @@
         <!-- 로고 영역 -->
         <div class="flex items-center justify-between mb-6 px-1">
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-white via-slate-100 to-indigo-100 border border-white shadow-cloud flex items-center justify-center text-indigo-600">
-              <i data-lucide="cloud-sun" class="w-6 h-6"></i>
+            <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200/80 shadow-cloud flex items-center justify-center overflow-hidden shrink-0">
+              <img
+                src="https://i.ibb.co/XZHjn9C8/logo.png"
+                data-ibb-page="https://ibb.co/XZHjn9C8"
+                onerror="resolveIbbImage(this)"
+                alt="실버타운 로고"
+                class="w-full h-full object-contain"
+              />
             </div>
             <div>
               <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 mb-0.5">Silvertown</span>
@@ -574,27 +586,37 @@
       <!-- 1. 전체 현황 및 협업 보드 (Overview) + [실버타운 직업별 배정 현황] + [전체 유저채널] -->
       <!-- ========================================================= -->
       <div id="tab-overview" class="tab-content space-y-6">
-        <!-- [변경] 실버타운 메인 자동 슬라이드 배너 (사진 잘림 없이 전체 깔끔하게 표시) -->
+        <!-- [변경] 실버타운 메인 자동 슬라이드 배너 3장 (사진 절대 안 잘리고 원본 비율 100% 전체 표시) -->
         <div class="glass-panel rounded-3xl p-2.5 sm:p-3 shadow-cloud relative overflow-hidden group">
-          <div id="hero-banner-slider" class="relative w-full rounded-2xl overflow-hidden bg-slate-50/80 flex items-center justify-center">
+          <div id="hero-banner-slider" class="relative w-full rounded-2xl overflow-hidden bg-slate-50/70">
             <!-- 슬라이드 1 (https://ibb.co/4RD7n916) -->
-            <div class="hero-slide relative w-full transition-opacity duration-700 opacity-100 z-10 flex items-center justify-center" data-slide-idx="0">
+            <div class="hero-slide w-full transition-opacity duration-700 opacity-100 z-10" data-slide-idx="0">
               <img
                 src="https://i.ibb.co/4RD7n916/banner1.png"
                 data-ibb-page="https://ibb.co/4RD7n916"
                 onerror="resolveIbbImage(this)"
                 alt="실버타운 배너 1"
-                class="w-full h-auto max-h-[520px] object-contain mx-auto block rounded-2xl"
+                class="w-full h-auto object-contain mx-auto block rounded-2xl"
               />
             </div>
-            <!-- 슬라이드 2 (https://ibb.co/JjtRbKZR) -->
-            <div class="hero-slide hidden w-full transition-opacity duration-700 opacity-0 z-0 pointer-events-none flex items-center justify-center" data-slide-idx="1">
+            <!-- 슬라이드 2 (https://ibb.co/DHZHRxWC) -->
+            <div class="hero-slide hidden w-full transition-opacity duration-700 opacity-0 z-0 pointer-events-none" data-slide-idx="1">
               <img
-                src="https://i.ibb.co/JjtRbKZR/banner2.png"
-                data-ibb-page="https://ibb.co/JjtRbKZR"
+                src="https://i.ibb.co/DHZHRxWC/banner2.png"
+                data-ibb-page="https://ibb.co/DHZHRxWC"
                 onerror="resolveIbbImage(this)"
                 alt="실버타운 배너 2"
-                class="w-full h-auto max-h-[520px] object-contain mx-auto block rounded-2xl"
+                class="w-full h-auto object-contain mx-auto block rounded-2xl"
+              />
+            </div>
+            <!-- 슬라이드 3 (https://ibb.co/6RL9zQMj) -->
+            <div class="hero-slide hidden w-full transition-opacity duration-700 opacity-0 z-0 pointer-events-none" data-slide-idx="2">
+              <img
+                src="https://i.ibb.co/6RL9zQMj/banner3.png"
+                data-ibb-page="https://ibb.co/6RL9zQMj"
+                onerror="resolveIbbImage(this)"
+                alt="실버타운 배너 3"
+                class="w-full h-auto object-contain mx-auto block rounded-2xl"
               />
             </div>
 
@@ -606,10 +628,11 @@
               <i data-lucide="chevron-right" class="w-5 h-5"></i>
             </button>
 
-            <!-- 하단 인디케이터 점 -->
+            <!-- 하단 인디케이터 점 (3개) -->
             <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/35 backdrop-blur-xs">
               <button type="button" onclick="goToHeroSlide(0)" class="hero-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></button>
               <button type="button" onclick="goToHeroSlide(1)" class="hero-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all"></button>
+              <button type="button" onclick="goToHeroSlide(2)" class="hero-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all"></button>
             </div>
           </div>
         </div>
@@ -5140,11 +5163,12 @@
       if (!pageUrl) return;
       const id = pageUrl.split('/').filter(Boolean).pop();
 
-      // 1차: 대표 확장자(.jpg, .webp, .jpeg) 순차 시도
+      // 1차: 대표 확장자(.jpg, .webp, .jpeg, .gif) 순차 시도
       const candidates = [
-        `https://i.ibb.co/${id}/banner.jpg`,
-        `https://i.ibb.co/${id}/banner.webp`,
-        `https://i.ibb.co/${id}/banner.jpeg`
+        `https://i.ibb.co/${id}/image.jpg`,
+        `https://i.ibb.co/${id}/image.webp`,
+        `https://i.ibb.co/${id}/image.jpeg`,
+        `https://i.ibb.co/${id}/image.gif`
       ];
       for (const cand of candidates) {
         try {
@@ -5161,19 +5185,29 @@
         } catch (_) {}
       }
 
-      // 2차: 공개 CORS 프록시로 ibb.co 페이지의 og:image 메타태그 추출
-      try {
-        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(pageUrl)}`;
-        const resp = await fetch(proxyUrl);
-        if (resp.ok) {
-          const json = await resp.json();
-          const match = (json.contents || '').match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-                     || (json.contents || '').match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+      // 2차: 공개 CORS 프록시들로 ibb.co 페이지의 og:image 메타태그 추출
+      const proxies = [
+        `https://api.allorigins.win/get?url=${encodeURIComponent(pageUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(pageUrl)}`
+      ];
+      for (const proxyUrl of proxies) {
+        try {
+          const resp = await fetch(proxyUrl);
+          if (!resp.ok) continue;
+          const rawText = await resp.text();
+          let htmlContent = rawText;
+          try {
+            const parsed = JSON.parse(rawText);
+            if (parsed && parsed.contents) htmlContent = parsed.contents;
+          } catch (_) {}
+          const match = htmlContent.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+                     || htmlContent.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
           if (match && match[1]) {
             imgEl.src = match[1];
+            return;
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
     };
 
     // 메인 배너 자동 슬라이드 (4.5초마다 자동 전환)
@@ -5247,6 +5281,7 @@
       renderOverviewUserChannel();
       }
       if (tabKey === 'user-register') renderRegisteredEmployeeDirectory();
+      if (tabKey === 'game-recruit') renderGameRecruitAll();
 
       closeSidebar();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7054,10 +7089,11 @@ ${nextStep}`;
     // =========================================================================
     const GAME_RECRUIT_STORAGE_KEY = 'silvertown_game_recruits_v1';
     let gameRecruits = JSON.parse(localStorage.getItem(GAME_RECRUIT_STORAGE_KEY) || '[]');
-    const gameInitTodayStr = getSeoulDateString();
-    let gameCalYear = parseInt(gameInitTodayStr.split('-')[0], 10);
-    let gameCalMonth = parseInt(gameInitTodayStr.split('-')[1], 10) - 1;
-    let gameSelectedDate = gameInitTodayStr;
+    const rawGameToday = getSeoulDateString();
+    const gameDateParts = (rawGameToday || '').split('-').map(n => parseInt(n, 10));
+    let gameCalYear = !isNaN(gameDateParts[0]) ? gameDateParts[0] : new Date().getFullYear();
+    let gameCalMonth = !isNaN(gameDateParts[1]) ? (gameDateParts[1] - 1) : new Date().getMonth();
+    let gameSelectedDate = `${gameCalYear}-${String(gameCalMonth + 1).padStart(2, '0')}-${String(!isNaN(gameDateParts[2]) ? gameDateParts[2] : new Date().getDate()).padStart(2, '0')}`;
 
     function saveGameRecruitsData() {
       localStorage.setItem(GAME_RECRUIT_STORAGE_KEY, JSON.stringify(gameRecruits));
@@ -7259,6 +7295,7 @@ ${nextStep}`;
         chipLabelId: 'warn-selected-user-label'
       });
       renderNotices();
+      renderGameRecruitAll();
       renderChecklist();
       renderRankTrackers();
       updateWarningOutput();
