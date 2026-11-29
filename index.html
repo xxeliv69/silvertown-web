@@ -113,6 +113,46 @@
   <!-- 토스트 알림 메시지 박스 (alert 대체) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- [신규] 운영진 비밀번호 인증 모달 (미인증 시 전체 기능 이용 차단) -->
+  <div id="staff-auth-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <i data-lucide="key-round" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 mb-0.5">SILVERTOWN STAFF AUTH</span>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">운영진 비밀번호 입력</h3>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 leading-relaxed">
+        비밀번호를 입력해야 대시보드와 각 팀 관리 채널을 이용할 수 있습니다. 비밀번호를 입력하지 않으면 어떤 기능도 사용할 수 없습니다.
+      </p>
+
+      <div class="space-y-2.5">
+        <label for="staff-password-input" class="block text-xs font-bold text-slate-700">비밀번호</label>
+        <input
+          type="password"
+          id="staff-password-input"
+          autocomplete="off"
+          placeholder="개인 비밀번호를 입력하세요..."
+          class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition"
+        />
+        <p id="staff-auth-error-msg" class="hidden text-xs font-bold text-rose-600"></p>
+      </div>
+
+      <button
+        type="button"
+        id="staff-password-submit-btn"
+        onclick="submitStaffPasswordLogin()"
+        class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-[0.99]"
+      >
+        로그인하기
+      </button>
+    </div>
+  </div>
+
 
 
   <!-- [신규] 운영진 전원 실시간 클라우드 동기화(Firebase Realtime DB) 연결 모달 -->
@@ -579,10 +619,11 @@
 
       <!-- 실시간 동기화 상태 및 즉시 반영 바 -->
       <div class="glass-panel rounded-2xl px-4 py-2.5 shadow-2xs mb-5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="cloud-sync-btn-label" class="font-bold text-slate-700">실시간 공유 연결중...</span>
           <span id="cloud-last-sync-time" class="text-[11px] text-slate-400"></span>
+          <span id="staff-login-status-badge" class="hidden px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold"></span>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="pullFromCloudNow()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-700 font-bold text-[11px] transition">
@@ -1534,6 +1575,21 @@
               </div>
 
               <div id="exec-memo-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+              <!-- [신규] 총괄팀 전용: 운영진 등록/수정/삭제 활동 감사 로그 -->
+              <div class="mt-6 pt-5 border-t border-amber-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                      <i data-lucide="history" class="w-4 h-4 text-amber-600"></i>
+                      <span>운영진 활동 기록 로그 (등록 · 수정 · 삭제 추적)</span>
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">비밀번호로 로그인한 운영진이 데이터를 등록·수정·삭제할 때마다 누가 어떤 항목을 변경했는지 자동 기록됩니다.</p>
+                  </div>
+                  <span id="exec-audit-log-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-center">총 0건</span>
+                </div>
+                <div id="exec-audit-log-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+              </div>
             </div>
           </div>
 
@@ -2643,7 +2699,8 @@
       'silvertown_audit_checklist_v1',
       'silvertown_rank_tracker_v1',
       'silvertown_game_recruits_v1',
-      'silvertown_data_initialized_v1'
+      'silvertown_data_initialized_v1',
+      'silvertown_exec_audit_logs_v1'
     ];
 
     const IDB_NAME = 'SilvertownPermanentVaultDB';
@@ -3870,10 +3927,7 @@
                   <span class="text-sm font-bold text-slate-800 truncate">${user.nickname}</span>
                   <span class="text-[11px] font-semibold text-slate-400 shrink-0">#${user.code}</span>
                 </div>
-                <button onclick="expelUser(${user.id})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white text-[11px] font-bold transition shrink-0" title="추방(유저 삭제)">
-                  추방 삭제
-                </button>
-              </div>
+                </div>
 
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] mb-2.5">
                 <span class="px-2 py-0.5 rounded-md font-semibold ${isDanger ? 'bg-rose-100 text-rose-700' : (warnCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600')}">
@@ -7405,6 +7459,401 @@ ${nextStep}`;
         startCloudRealtimeListener();
       }
     });
+  </script>
+  <script>
+    // =========================================================================
+    // [신규] 비밀번호 인증 · 팀별 접근 제어 · 총괄팀 활동 로그 기록 엔진
+    // =========================================================================
+    const STAFF_ACCOUNTS = [
+      // 인사팀
+      { team: '인사팀', name: '이메롱', pw: 'ao1568' },
+      { team: '인사팀', name: '꽁꽁', pw: 'Qweqwe1024*' },
+      { team: '인사팀', name: '유도리', pw: '0730' },
+      { team: '인사팀', name: '나한테', pw: 'ejrrn0617' },
+      { team: '인사팀', name: '두철', pw: 'encjf2026' },
+      // 감사팀
+      { team: '감사팀', name: '김츄츄', pw: 'rladlcb' },
+      // 총괄팀
+      { team: '총괄팀', name: '찡긋', pw: 'qhdrmtdltkfkdgo' },
+      { team: '총괄팀', name: '지호', pw: 'jiholog' },
+      { team: '총괄팀', name: '캐럿', pw: 'tpqmsxlszofjt' }
+    ];
+
+    const EXEC_AUDIT_LOG_KEY = 'silvertown_exec_audit_logs_v1';
+    const STAFF_SESSION_KEY = 'silvertown_active_staff_session_v1';
+
+    let currentStaffSession = (() => {
+      try {
+        const raw = sessionStorage.getItem(STAFF_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        const matched = STAFF_ACCOUNTS.find(a => a.team === parsed.team && a.name === parsed.name);
+        return matched ? { team: matched.team, name: matched.name } : null;
+      } catch (_) {
+        return null;
+      }
+    })();
+
+    let execAuditLogs = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(EXEC_AUDIT_LOG_KEY) || '[]') || [];
+      } catch (_) {
+        return [];
+      }
+    })();
+
+    function saveExecAuditLogs() {
+      const serialized = JSON.stringify(execAuditLogs);
+      localStorage.setItem(EXEC_AUDIT_LOG_KEY, serialized);
+      if (typeof mirrorKeyToVault === 'function') mirrorKeyToVault(EXEC_AUDIT_LOG_KEY, serialized);
+    }
+
+    window.recordExecAuditLog = function(actionVerb, targetDesc) {
+      if (!currentStaffSession) return;
+      const actorLabel = `${currentStaffSession.name}님`;
+      const summaryText = `${actorLabel}이(가) ${targetDesc}을(를) ${actionVerb}하였습니다.`;
+      execAuditLogs.unshift({
+        id: Date.now() + Math.random(),
+        team: currentStaffSession.team,
+        actor: currentStaffSession.name,
+        verb: actionVerb,
+        target: targetDesc,
+        message: summaryText,
+        timestamp: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : new Date().toISOString()
+      });
+      if (execAuditLogs.length > 500) {
+        execAuditLogs = execAuditLogs.slice(0, 500);
+      }
+      saveExecAuditLogs();
+      renderExecAuditLogs();
+    };
+
+    function renderExecAuditLogs() {
+      const listEl = document.getElementById('exec-audit-log-list');
+      const countEl = document.getElementById('exec-audit-log-count');
+      if (!listEl) return;
+
+      if (countEl) countEl.textContent = `총 ${execAuditLogs.length}건`;
+
+      if (!execAuditLogs || execAuditLogs.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 text-center text-xs text-slate-400">아직 기록된 운영진 활동 로그가 없습니다.</div>`;
+        return;
+      }
+
+      const verbBadgeStyle = {
+        '등록': 'bg-emerald-100 text-emerald-800',
+        '수정': 'bg-amber-100 text-amber-800',
+        '삭제': 'bg-rose-100 text-rose-700'
+      };
+
+      listEl.innerHTML = execAuditLogs.map(log => {
+        const bStyle = verbBadgeStyle[log.verb] || 'bg-indigo-100 text-indigo-800';
+        return `
+          <div class="p-3 rounded-2xl bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${bStyle} shrink-0">${log.verb}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 shrink-0">[${log.team}]</span>
+              <span class="font-bold text-slate-800 truncate">${log.message}</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">${log.timestamp}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function canAccessTeamManagement(teamKey) {
+      if (!currentStaffSession) return false;
+      if (currentStaffSession.team === '총괄팀') return true;
+      return currentStaffSession.team === teamKey;
+    }
+
+    function canRegisterNewUser() {
+      return Boolean(currentStaffSession);
+    }
+
+    function applyStaffSessionUI() {
+      const modal = document.getElementById('staff-auth-modal');
+      const badge = document.getElementById('staff-login-status-badge');
+
+      if (!currentStaffSession) {
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        if (badge) badge.classList.add('hidden');
+        document.body.style.overflow = 'hidden';
+        return;
+      }
+
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      document.body.style.overflow = '';
+
+      if (badge) {
+        badge.textContent = `${currentStaffSession.team} ${currentStaffSession.name}님이 로그인하였습니다`;
+        badge.classList.remove('hidden');
+      }
+
+      // 팀별 관리 버튼/패널 접근 제한 반영
+      if (currentStaffSession.team !== '총괄팀' && currentStaffSession.team !== '인사팀') {
+        if (typeof hrPrivateOpen !== 'undefined' && hrPrivateOpen && typeof toggleHrPrivateWorkspace === 'function') {
+          hrPrivateOpen = false;
+          document.getElementById('hr-private-workspace')?.classList.add('hidden');
+          document.getElementById('hr-manual-view')?.classList.remove('hidden');
+          const lbl = document.getElementById('toggle-hr-private-label');
+          if (lbl) lbl.textContent = '인사팀 전용';
+        }
+      }
+      if (currentStaffSession.team !== '총괄팀' && currentStaffSession.team !== '감사팀') {
+        if (typeof auditPrivateOpen !== 'undefined' && auditPrivateOpen && typeof toggleAuditPrivateWorkspace === 'function') {
+          auditPrivateOpen = false;
+          document.getElementById('audit-private-workspace')?.classList.add('hidden');
+          document.getElementById('audit-manual-view')?.classList.remove('hidden');
+          const lbl = document.getElementById('toggle-audit-private-label');
+          if (lbl) lbl.textContent = '감사팀 전용';
+        }
+      }
+      if (currentStaffSession.team !== '총괄팀') {
+        if (typeof execPrivateOpen !== 'undefined' && execPrivateOpen && typeof toggleExecPrivateWorkspace === 'function') {
+          execPrivateOpen = false;
+          document.getElementById('exec-private-workspace')?.classList.add('hidden');
+          document.getElementById('exec-manual-view')?.classList.remove('hidden');
+          const lbl = document.getElementById('toggle-exec-private-label');
+          if (lbl) lbl.textContent = '총괄팀 전용 관리';
+        }
+      }
+
+      renderExecAuditLogs();
+    }
+
+    window.submitStaffPasswordLogin = function() {
+      const inputEl = document.getElementById('staff-password-input');
+      const errEl = document.getElementById('staff-auth-error-msg');
+      const pw = inputEl ? inputEl.value.trim() : '';
+
+      if (!pw) {
+        if (errEl) {
+          errEl.textContent = '비밀번호를 입력해주세요.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const found = STAFF_ACCOUNTS.find(acc => acc.pw === pw);
+      if (!found) {
+        if (errEl) {
+          errEl.textContent = '등록되지 않은 비밀번호입니다. 다시 확인해주세요.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      currentStaffSession = { team: found.team, name: found.name };
+      try {
+        sessionStorage.setItem(STAFF_SESSION_KEY, JSON.stringify(currentStaffSession));
+      } catch (_) {}
+
+      if (errEl) {
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+      }
+      if (inputEl) inputEl.value = '';
+
+      applyStaffSessionUI();
+      if (typeof showToast === 'function') {
+        showToast(`${found.team} ${found.name}님이 로그인하였습니다`, 'success');
+      }
+    };
+
+    document.getElementById('staff-password-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitStaffPasswordLogin();
+      }
+    });
+
+    // 팀별 전용 관리 토글 접근 제어 래핑
+    const _origToggleHr = window.toggleHrPrivateWorkspace;
+    window.toggleHrPrivateWorkspace = function() {
+      if (!canAccessTeamManagement('인사팀')) {
+        if (typeof showToast === 'function') showToast('인사팀 관리 채널은 인사팀 및 총괄팀만 이용할 수 있습니다.');
+        return;
+      }
+      _origToggleHr();
+    };
+
+    const _origToggleAudit = window.toggleAuditPrivateWorkspace;
+    window.toggleAuditPrivateWorkspace = function() {
+      if (!canAccessTeamManagement('감사팀')) {
+        if (typeof showToast === 'function') showToast('감사팀 관리 채널은 감사팀 및 총괄팀만 이용할 수 있습니다.');
+        return;
+      }
+      _origToggleAudit();
+    };
+
+    const _origToggleExec = window.toggleExecPrivateWorkspace;
+    window.toggleExecPrivateWorkspace = function() {
+      if (!canAccessTeamManagement('총괄팀')) {
+        if (typeof showToast === 'function') showToast('총괄팀 관리 채널은 총괄팀만 이용할 수 있습니다.');
+        return;
+      }
+      _origToggleExec();
+    };
+
+    // 주요 등록/수정/삭제 동작에 총괄팀 활동 로그 자동 기록 연결
+    const _origSaveMemberManage = window.saveMemberManageModal;
+    window.saveMemberManageModal = function() {
+      const userId = Number(document.getElementById('manage-user-id')?.value);
+      const user = typeof registeredUsers !== 'undefined' ? registeredUsers.find(u => u.id === userId) : null;
+      const beforeLabel = user ? `[#${user.code} ${user.nickname}] 멤버 정보` : '멤버 정보';
+      _origSaveMemberManage();
+      recordExecAuditLog('수정', beforeLabel);
+    };
+
+    const _origChangeUserRank = window.changeUserRank;
+    window.changeUserRank = function(userId, newRank) {
+      const target = typeof registeredUsers !== 'undefined' ? registeredUsers.find(u => u.id === userId) : null;
+      const oldRank = target ? target.rank : '';
+      const label = target ? `[#${target.code} ${target.nickname}] 직급(${oldRank}→${newRank})` : '유저 직급';
+      _origChangeUserRank(userId, newRank);
+      recordExecAuditLog('수정', label);
+    };
+
+    const _origExpelUser = window.expelUser;
+    window.expelUser = function(userId) {
+      if (!canAccessTeamManagement('감사팀')) {
+        if (typeof showToast === 'function') showToast('추방 및 삭제는 감사팀(및 총괄팀)만 가능합니다.');
+        return;
+      }
+      const target = typeof registeredUsers !== 'undefined' ? registeredUsers.find(u => u.id === userId) : null;
+      const label = target ? `[#${target.code} ${target.nickname}] 유저` : '유저';
+      _origExpelUser(userId);
+      recordExecAuditLog('삭제', label);
+    };
+
+    const _origDeleteExecMemo = window.deleteExecMemo;
+    window.deleteExecMemo = function(id) {
+      const memo = typeof execMemos !== 'undefined' ? execMemos.find(m => m.id === id) : null;
+      const label = memo ? `총괄 메모 [${memo.title}]` : '총괄 메모';
+      _origDeleteExecMemo(id);
+      recordExecAuditLog('삭제', label);
+    };
+
+    const _origDeleteHrSchedule = window.deleteHrSchedule;
+    window.deleteHrSchedule = function(id) {
+      const item = typeof hrSchedules !== 'undefined' ? hrSchedules.find(s => s.id === id) : null;
+      const label = item ? `면접 스케줄 [#${item.code} ${item.name}]` : '면접 스케줄';
+      _origDeleteHrSchedule(id);
+      recordExecAuditLog('삭제', label);
+    };
+
+    const _origDeleteHrResult = window.deleteHrResult;
+    window.deleteHrResult = function(id) {
+      const item = typeof hrResults !== 'undefined' ? hrResults.find(r => r.id === id) : null;
+      const label = item ? `면접 결과 [#${item.code} ${item.name}]` : '면접 결과';
+      _origDeleteHrResult(id);
+      recordExecAuditLog('삭제', label);
+    };
+
+    const _origDeleteHrCancel = window.deleteHrCancel;
+    window.deleteHrCancel = function(id) {
+      const item = typeof hrCancels !== 'undefined' ? hrCancels.find(c => c.id === id) : null;
+      const label = item ? `지원취소 기록 [#${item.code} ${item.name}]` : '지원취소 기록';
+      _origDeleteHrCancel(id);
+      recordExecAuditLog('삭제', label);
+    };
+
+    const _origDeleteVacation = window.deleteVacation;
+    window.deleteVacation = function(id) {
+      const item = typeof userVacations !== 'undefined' ? userVacations.find(v => v.id === id) : null;
+      const label = item ? `휴가 기록 [#${item.userCode} ${item.nickname}]` : '휴가 기록';
+      _origDeleteVacation(id);
+      recordExecAuditLog('삭제', label);
+    };
+
+    const _origDeleteNotice = window.deleteNotice;
+    window.deleteNotice = function(id) {
+      const item = typeof staffNotices !== 'undefined' ? staffNotices.find(n => n.id === id) : null;
+      const label = item ? `공지 [${item.title}]` : '공지';
+      _origDeleteNotice(id);
+      recordExecAuditLog('삭제', label);
+    };
+
+    // 신규 직원 등록 / 총괄 메모 / 면접 스케줄 / 면접 결과 / 지원취소 / 휴가 / 경고 / 공지 등록 캡처
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('register-user-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('reg-user-code')?.value.trim();
+        const nick = document.getElementById('reg-user-nickname')?.value.trim();
+        if (code && nick) {
+          recordExecAuditLog('등록', `신규 직원 [#${code} ${nick}]`);
+        }
+      }, true);
+
+      document.getElementById('add-exec-memo-btn')?.addEventListener('click', () => {
+        const title = document.getElementById('exec-memo-title')?.value.trim();
+        const content = document.getElementById('exec-memo-content')?.value.trim();
+        if (title && content) {
+          recordExecAuditLog('등록', `총괄 메모 [${title}]`);
+        }
+      }, true);
+
+      document.getElementById('add-hr-schedule-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('sched-code')?.value.trim();
+        const name = document.getElementById('sched-name')?.value.trim();
+        const time = document.getElementById('sched-time')?.value.trim();
+        if (code && name && time) {
+          recordExecAuditLog('등록', `면접 스케줄 [#${code} ${name} ${time}]`);
+        }
+      }, true);
+
+      document.getElementById('add-hr-result-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('res-code')?.value.trim();
+        const name = document.getElementById('res-name')?.value.trim();
+        const status = document.getElementById('res-status')?.value || '';
+        if (code && name) {
+          recordExecAuditLog('등록', `면접 결과 [#${code} ${name} - ${status}]`);
+        }
+      }, true);
+
+      document.getElementById('add-hr-cancel-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('cancel-code')?.value.trim();
+        const name = document.getElementById('cancel-name')?.value.trim();
+        if (code && name) {
+          recordExecAuditLog('등록', `지원취소 기록 [#${code} ${name}]`);
+        }
+      }, true);
+
+      document.getElementById('add-vacation-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('vac-selected-user-code')?.value.trim();
+        const reason = document.getElementById('vac-reason')?.value.trim();
+        if (code && reason) {
+          recordExecAuditLog('등록', `휴가 기록 [고번 #${code}]`);
+        }
+      }, true);
+
+      document.getElementById('add-warning-action-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('warn-selected-user-code')?.value.trim();
+        const actionType = document.getElementById('warn-action-type')?.value || '경고';
+        const reason = document.getElementById('warn-action-reason')?.value.trim();
+        if (code && reason) {
+          recordExecAuditLog('등록', `경고 ${actionType} 처리 [고번 #${code}]`);
+        }
+      }, true);
+
+      document.getElementById('add-notice-btn')?.addEventListener('click', () => {
+        const title = document.getElementById('notice-title-input')?.value.trim();
+        const body = document.getElementById('notice-body-input')?.value.trim();
+        if (title && body) {
+          recordExecAuditLog('등록', `공지 [${title}]`);
+        }
+      }, true);
+
+      renderExecAuditLogs();
+      applyStaffSessionUI();
+    });
+
   </script>
 </body>
 </html>
