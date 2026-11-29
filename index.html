@@ -2821,16 +2821,17 @@
     };
 
     // =========================================================================
-    // [운영진 전원 실시간 화면 공유 엔진] Firebase Realtime Database 양방향 동기화
-    // - DEFAULT_FIREBASE_DB_URL에 본인의 Firebase Realtime DB 주소를 적어두면
-    //   모든 운영진이 사이트에 접속하자마자 별도 설정 없이 즉시 같은 화면을 공유합니다.
+    // [운영진 전원 실시간 화면 공유 엔진] Firebase Realtime Database 초고속 양방향 동기화
+    // - SSE 실시간 스트리밍 + 2초 주기 무캐시 폴링 + 탭 포커스 즉시 동기화 이중화
     // =========================================================================
     const DEFAULT_FIREBASE_DB_URL = 'https://silvertown-web-default-rtdb.asia-southeast1.firebasedatabase.app';
     const CLOUD_URL_STORAGE_KEY = 'silvertown_firebase_db_url_v1';
-    let activeCloudUrl = (localStorage.getItem(CLOUD_URL_STORAGE_KEY) || DEFAULT_FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+    let activeCloudUrl = (DEFAULT_FIREBASE_DB_URL || localStorage.getItem(CLOUD_URL_STORAGE_KEY) || '').trim().replace(/\/+$/, '');
     let cloudEventSource = null;
+    let cloudPollTimer = null;
     let cloudPushTimer = null;
     let isApplyingRemoteUpdate = false;
+    let isPushingToCloud = false;
     let lastSyncedPayloadHash = '';
 
     function computeStateHash(dataObj) {
@@ -2845,29 +2846,31 @@
       const dotEl = document.getElementById('cloud-sync-dot');
       const lblEl = document.getElementById('cloud-sync-btn-label');
       const bannerEl = document.getElementById('cloud-sync-current-banner');
-      if (!dotEl || !lblEl) return;
 
-      if (state === 'connected') {
-        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        lblEl.textContent = text || '실시간 동기화중';
-        if (bannerEl) {
-          bannerEl.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed';
-          bannerEl.innerHTML = `✅ <strong>실시간 공유 연결됨</strong> (${activeCloudUrl})<br/>운영진 누구든 내용을 수정하면 다른 운영진 화면에도 1초 이내에 자동 반영됩니다.`;
+      if (dotEl && lblEl) {
+        if (state === 'connected') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          lblEl.textContent = text || '실시간 동기화중';
+        } else if (state === 'syncing') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+          lblEl.textContent = text || '동기화 반영중...';
+        } else if (state === 'error') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-rose-500';
+          lblEl.textContent = text || '연결 오류 확인';
+        } else {
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          lblEl.textContent = '실시간 공유 설정';
         }
-      } else if (state === 'syncing') {
-        dotEl.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
-        lblEl.textContent = text || '동기화 반영중...';
-      } else if (state === 'error') {
-        dotEl.className = 'w-2 h-2 rounded-full bg-rose-500';
-        lblEl.textContent = text || '연결 오류 확인';
-        if (bannerEl) {
+      }
+
+      if (bannerEl) {
+        if (state === 'connected') {
+          bannerEl.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed';
+          bannerEl.innerHTML = `✅ <strong>실시간 공유 연결됨</strong> (${activeCloudUrl})<br/>운영진 누구든 내용을 수정하면 다른 운영진 화면에도 1~2초 이내에 자동 반영됩니다.`;
+        } else if (state === 'error') {
           bannerEl.className = 'p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 leading-relaxed';
           bannerEl.innerHTML = `⚠️ <strong>클라우드 연결에 실패했습니다.</strong> Firebase Realtime Database 주소 및 읽기/쓰기 규칙(<code>true</code>)을 확인해주세요.`;
-        }
-      } else {
-        dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
-        lblEl.textContent = '실시간 공유 설정';
-        if (bannerEl) {
+        } else {
           bannerEl.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed';
           bannerEl.innerHTML = `현재는 <strong>이 기기 단독 저장 모드</strong>입니다. 아래에 Firebase 실시간 데이터베이스 URL을 한 번만 등록하면 모든 운영진이 같은 데이터를 실시간 공유합니다.`;
         }
@@ -2908,9 +2911,10 @@
         localStorage.setItem('silvertown_data_initialized_v1', 'true');
         lastSyncedPayloadHash = newHash;
 
-        // 전역 상태 변수 최신화
-        if (typeof registeredUsers !== 'undefined' && remoteData['silvertown_registered_users_v1']) {
-          registeredUsers = (Array.isArray(remoteData['silvertown_registered_users_v1']) ? remoteData['silvertown_registered_users_v1'] : []).map(u => ({
+        // 전역 상태 변수 최신화 (Firebase에서 빈 배열이 생략될 수 있으므로 hasOwnProperty 기준으로 배열 보장)
+        if (typeof registeredUsers !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_registered_users_v1')) {
+          const rawUsers = Array.isArray(remoteData['silvertown_registered_users_v1']) ? remoteData['silvertown_registered_users_v1'] : [];
+          registeredUsers = rawUsers.map(u => ({
             jobs: [],
             cumulativeHonor: 0,
             weeklyHonor: 0,
@@ -2923,47 +2927,50 @@
             jobs: Array.isArray(u.jobs) ? u.jobs : []
           }));
         }
-        if (typeof userVacations !== 'undefined' && Array.isArray(remoteData['silvertown_user_vacations_v1'])) {
-          userVacations = remoteData['silvertown_user_vacations_v1'];
+        if (typeof userVacations !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_user_vacations_v1')) {
+          userVacations = Array.isArray(remoteData['silvertown_user_vacations_v1']) ? remoteData['silvertown_user_vacations_v1'] : [];
         }
-        if (typeof userWarningLogs !== 'undefined' && Array.isArray(remoteData['silvertown_user_warning_logs_v1'])) {
-          userWarningLogs = remoteData['silvertown_user_warning_logs_v1'];
+        if (typeof userWarningLogs !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_user_warning_logs_v1')) {
+          userWarningLogs = Array.isArray(remoteData['silvertown_user_warning_logs_v1']) ? remoteData['silvertown_user_warning_logs_v1'] : [];
         }
-        if (typeof weeklyHonorArchive !== 'undefined' && Array.isArray(remoteData['silvertown_weekly_honor_archive_v1'])) {
-          weeklyHonorArchive = remoteData['silvertown_weekly_honor_archive_v1'];
+        if (typeof weeklyHonorArchive !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_weekly_honor_archive_v1')) {
+          weeklyHonorArchive = Array.isArray(remoteData['silvertown_weekly_honor_archive_v1']) ? remoteData['silvertown_weekly_honor_archive_v1'] : [];
         }
-        if (typeof weeklyPayrollArchive !== 'undefined' && Array.isArray(remoteData['silvertown_weekly_payroll_archive_v1'])) {
-          weeklyPayrollArchive = remoteData['silvertown_weekly_payroll_archive_v1'];
+        if (typeof weeklyPayrollArchive !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_weekly_payroll_archive_v1')) {
+          weeklyPayrollArchive = Array.isArray(remoteData['silvertown_weekly_payroll_archive_v1']) ? remoteData['silvertown_weekly_payroll_archive_v1'] : [];
         }
         if (typeof deliveryUnitRateEok !== 'undefined' && remoteData['silvertown_delivery_unit_rate_v1'] !== undefined) {
           deliveryUnitRateEok = parseFloat(remoteData['silvertown_delivery_unit_rate_v1']) || 1;
         }
-        if (typeof execMemos !== 'undefined' && Array.isArray(remoteData['silvertown_exec_private_memos_v1'])) {
-          execMemos = remoteData['silvertown_exec_private_memos_v1'];
+        if (typeof execMemos !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_exec_private_memos_v1')) {
+          execMemos = Array.isArray(remoteData['silvertown_exec_private_memos_v1']) ? remoteData['silvertown_exec_private_memos_v1'] : [];
         }
-        if (typeof hrSchedules !== 'undefined' && Array.isArray(remoteData['silvertown_hr_schedules_v1'])) {
-          hrSchedules = remoteData['silvertown_hr_schedules_v1'];
+        if (typeof hrSchedules !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_hr_schedules_v1')) {
+          hrSchedules = Array.isArray(remoteData['silvertown_hr_schedules_v1']) ? remoteData['silvertown_hr_schedules_v1'] : [];
         }
-        if (typeof hrResults !== 'undefined' && Array.isArray(remoteData['silvertown_hr_results_v1'])) {
-          hrResults = remoteData['silvertown_hr_results_v1'];
+        if (typeof hrResults !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_hr_results_v1')) {
+          hrResults = Array.isArray(remoteData['silvertown_hr_results_v1']) ? remoteData['silvertown_hr_results_v1'] : [];
         }
-        if (typeof hrCancels !== 'undefined' && Array.isArray(remoteData['silvertown_hr_cancels_v1'])) {
-          hrCancels = remoteData['silvertown_hr_cancels_v1'];
+        if (typeof hrCancels !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_hr_cancels_v1')) {
+          hrCancels = Array.isArray(remoteData['silvertown_hr_cancels_v1']) ? remoteData['silvertown_hr_cancels_v1'] : [];
         }
-        if (typeof staffNotices !== 'undefined' && Array.isArray(remoteData['silvertown_staff_notices_v1'])) {
-          staffNotices = remoteData['silvertown_staff_notices_v1'];
+        if (typeof staffNotices !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_staff_notices_v1')) {
+          staffNotices = Array.isArray(remoteData['silvertown_staff_notices_v1']) ? remoteData['silvertown_staff_notices_v1'] : [];
         }
-        if (typeof auditChecklist !== 'undefined' && Array.isArray(remoteData['silvertown_audit_checklist_v1'])) {
-          auditChecklist = remoteData['silvertown_audit_checklist_v1'];
+        if (typeof auditChecklist !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_audit_checklist_v1')) {
+          auditChecklist = Array.isArray(remoteData['silvertown_audit_checklist_v1']) ? remoteData['silvertown_audit_checklist_v1'] : [];
         }
-        if (typeof rankTrackers !== 'undefined' && Array.isArray(remoteData['silvertown_rank_tracker_v1'])) {
-          rankTrackers = remoteData['silvertown_rank_tracker_v1'];
+        if (typeof rankTrackers !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_rank_tracker_v1')) {
+          rankTrackers = Array.isArray(remoteData['silvertown_rank_tracker_v1']) ? remoteData['silvertown_rank_tracker_v1'] : [];
         }
-        if (typeof gameRecruits !== 'undefined' && Array.isArray(remoteData['silvertown_game_recruits_v1'])) {
-          gameRecruits = remoteData['silvertown_game_recruits_v1'];
+        if (typeof gameRecruits !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_game_recruits_v1')) {
+          gameRecruits = Array.isArray(remoteData['silvertown_game_recruits_v1']) ? remoteData['silvertown_game_recruits_v1'] : [];
         }
 
-        // 열려 있는 모든 UI 컴포넌트 즉시 재렌더링 (포커스 중인 입력칸은 방해하지 않음)
+        // 현재 입력 포커스 중인 input/textarea가 있으면 타이핑을 방해하지 않기 위해 해당 입력칸은 유지
+        const activeEl = document.activeElement;
+        const isTypingInInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+
         if (typeof updateOverviewUserCountBadge === 'function') updateOverviewUserCountBadge();
         if (typeof renderJobAssignmentBoard === 'function') renderJobAssignmentBoard();
         if (typeof renderOverviewRankBoard === 'function') renderOverviewRankBoard();
@@ -2978,7 +2985,7 @@
         if (typeof auditPrivateOpen !== 'undefined' && auditPrivateOpen) {
           if (typeof renderAuditQuickKpiBar === 'function') renderAuditQuickKpiBar();
           if (typeof renderAuditUserChannel === 'function') renderAuditUserChannel();
-          if (typeof renderAuditHonorChannel === 'function') renderAuditHonorChannel();
+          if (!isTypingInInput && typeof renderAuditHonorChannel === 'function') renderAuditHonorChannel();
           if (typeof renderVacCalendar === 'function') renderVacCalendar();
           if (typeof renderAuditVacations === 'function') renderAuditVacations();
           if (typeof renderVacationUserCards === 'function') renderVacationUserCards();
@@ -2988,7 +2995,7 @@
         if (typeof execPrivateOpen !== 'undefined' && execPrivateOpen) {
           if (typeof renderExecMemos === 'function') renderExecMemos();
           if (typeof renderExecUserChannel === 'function') renderExecUserChannel();
-          if (typeof renderExecPayrollChannel === 'function') renderExecPayrollChannel();
+          if (!isTypingInInput && typeof renderExecPayrollChannel === 'function') renderExecPayrollChannel();
         }
         if (typeof hrPrivateOpen !== 'undefined' && hrPrivateOpen) {
           if (typeof renderHrCalendar === 'function') renderHrCalendar();
@@ -3001,8 +3008,24 @@
       }
     }
 
+    async function fetchLatestFromCloudSilent() {
+      if (!activeCloudUrl || isApplyingRemoteUpdate || isPushingToCloud || cloudPushTimer) return;
+      try {
+        const res = await fetch(`${activeCloudUrl}/silvertown_shared_state/data.json?_t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) return;
+        const remoteData = await res.json();
+        if (remoteData && typeof remoteData === 'object') {
+          applyRemoteBundleToApp(remoteData);
+          updateCloudSyncBadge('connected', '실시간 동기화중');
+        }
+      } catch (_) {}
+    }
+
     async function pushBundleToCloud(forceOverwrite = false) {
       if (!activeCloudUrl || isApplyingRemoteUpdate) return;
+      isPushingToCloud = true;
       try {
         updateCloudSyncBadge('syncing', '동기화 저장중...');
         const dataBundle = gatherCurrentLocalBundle();
@@ -3014,6 +3037,7 @@
 
         const payload = {
           updatedAt: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : new Date().toISOString(),
+          updatedNonce: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           data: dataBundle
         };
 
@@ -3028,6 +3052,8 @@
         updateCloudSyncBadge('connected', '실시간 동기화중');
       } catch (err) {
         updateCloudSyncBadge('error', '동기화 오류');
+      } finally {
+        isPushingToCloud = false;
       }
     }
 
@@ -3035,8 +3061,9 @@
       if (!activeCloudUrl || isApplyingRemoteUpdate) return;
       clearTimeout(cloudPushTimer);
       cloudPushTimer = setTimeout(() => {
+        cloudPushTimer = null;
         pushBundleToCloud(false);
-      }, 350);
+      }, 200);
     }
 
     // localStorage.setItem 발생 시마다 클라우드 자동 전송 예약 추가
@@ -3055,6 +3082,10 @@
         cloudEventSource.close();
         cloudEventSource = null;
       }
+      if (cloudPollTimer) {
+        clearInterval(cloudPollTimer);
+        cloudPollTimer = null;
+      }
       if (!activeCloudUrl) {
         updateCloudSyncBadge('disconnected');
         return;
@@ -3063,8 +3094,10 @@
       updateCloudSyncBadge('syncing', '서버 연결중...');
 
       try {
-        // 1. 초기 1회 서버 데이터 조회
-        const initRes = await fetch(`${activeCloudUrl}/silvertown_shared_state.json`);
+        // 1. 초기 1회 서버 데이터 무캐시 조회
+        const initRes = await fetch(`${activeCloudUrl}/silvertown_shared_state.json?_t=${Date.now()}`, {
+          cache: 'no-store'
+        });
         if (!initRes.ok) throw new Error(`HTTP ${initRes.status}`);
         const initJson = await initRes.json();
 
@@ -3076,43 +3109,49 @@
           await pushBundleToCloud(true);
         }
 
-        // 2. Firebase SSE(EventSource) 실시간 스트리밍 구독 -> 다른 운영진이 수정하는 즉시 0.5초 내 수신
-        cloudEventSource = new EventSource(`${activeCloudUrl}/silvertown_shared_state.json`);
-        cloudEventSource.addEventListener('put', (e) => {
-          try {
-            const msg = JSON.parse(e.data);
-            if (!msg) return;
-            if (msg.path === '/' && msg.data && msg.data.data) {
-              applyRemoteBundleToApp(msg.data.data);
-            } else if (msg.path === '/data' && msg.data) {
-              applyRemoteBundleToApp(msg.data);
-            } else if (msg.path && msg.path.startsWith('/data/')) {
-              // 부분 경로 변경 시 전체 최신 스냅샷 재조회
-              fetch(`${activeCloudUrl}/silvertown_shared_state/data.json`)
-                .then(r => r.json())
-                .then(fullData => { if (fullData) applyRemoteBundleToApp(fullData); })
-                .catch(() => {});
-            }
-            updateCloudSyncBadge('connected', '실시간 동기화중');
-          } catch (_) {}
-        });
+        // 2. Firebase SSE(EventSource) 실시간 스트리밍 구독 (0.3초 내 즉시 푸시 수신)
+        try {
+          cloudEventSource = new EventSource(`${activeCloudUrl}/silvertown_shared_state.json`);
+          cloudEventSource.addEventListener('put', (e) => {
+            try {
+              const msg = JSON.parse(e.data);
+              if (!msg) return;
+              if (msg.path === '/' && msg.data && msg.data.data) {
+                applyRemoteBundleToApp(msg.data.data);
+              } else if (msg.path === '/data' && msg.data) {
+                applyRemoteBundleToApp(msg.data);
+              } else if (msg.path && msg.path.startsWith('/data/')) {
+                fetchLatestFromCloudSilent();
+              }
+              updateCloudSyncBadge('connected', '실시간 동기화중');
+            } catch (_) {}
+          });
 
-        cloudEventSource.addEventListener('patch', () => {
-          fetch(`${activeCloudUrl}/silvertown_shared_state/data.json`)
-            .then(r => r.json())
-            .then(fullData => { if (fullData) applyRemoteBundleToApp(fullData); })
-            .catch(() => {});
-        });
+          cloudEventSource.addEventListener('patch', () => {
+            fetchLatestFromCloudSilent();
+          });
+        } catch (_) {}
 
-        cloudEventSource.onerror = () => {
-          updateCloudSyncBadge('syncing', '재연결 중...');
-        };
+        // 3. 2초 주기 무캐시 실시간 폴링 백업 (SSE가 지연되거나 차단된 환경에서도 모든 운영진 화면 즉시 일치)
+        cloudPollTimer = setInterval(() => {
+          fetchLatestFromCloudSilent();
+        }, 2000);
 
         updateCloudSyncBadge('connected', '실시간 동기화중');
       } catch (err) {
         updateCloudSyncBadge('error', '연결 오류 확인');
       }
     }
+
+    // 다른 탭이나 창에서 전환해 돌아왔을 때도 즉시 최신 공용 화면 동기화
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        fetchLatestFromCloudSilent();
+      }
+    });
+    window.addEventListener('focus', () => {
+      fetchLatestFromCloudSilent();
+    });
 
     window.openCloudSyncModal = function() {
       const inp = document.getElementById('firebase-db-url-input');
@@ -3149,7 +3188,9 @@
         return;
       }
       try {
-        const res = await fetch(`${activeCloudUrl}/silvertown_shared_state/data.json`);
+        const res = await fetch(`${activeCloudUrl}/silvertown_shared_state/data.json?_t=${Date.now()}`, {
+          cache: 'no-store'
+        });
         if (!res.ok) throw new Error('Fetch failed');
         const remoteData = await res.json();
         if (remoteData) {
@@ -3169,6 +3210,10 @@
         cloudEventSource.close();
         cloudEventSource = null;
       }
+      if (cloudPollTimer) {
+        clearInterval(cloudPollTimer);
+        cloudPollTimer = null;
+      }
       activeCloudUrl = '';
       localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
       const inp = document.getElementById('firebase-db-url-input');
@@ -3182,7 +3227,6 @@
     });
   </script>
   <script>
-    // =========================================================================
     // [공통 유틸] 대한민국 서울 시간 (Asia/Seoul) 포맷터
     // =========================================================================
     function getSeoulTimestamp() {
