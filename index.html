@@ -7469,10 +7469,22 @@ ${nextStep}`;
     }
 
     async function initDiscordAuthGate() {
+      const authFailTimer = setTimeout(() => {
+        const titleEl = document.getElementById('discord-gate-title');
+        if (titleEl && titleEl.textContent && titleEl.textContent.includes('확인중')) {
+          lockDashboardWithGate(
+            '디스코드 로그인이 필요합니다',
+            '실버타운 디스코드 서버 멤버만 사이트를 이용할 수 있습니다. 아래 버튼으로 로그인해 주세요.',
+            true
+          );
+        }
+      }, 2500);
+
       const params = new URLSearchParams(window.location.search);
       const authError = params.get('auth_error');
       const encodedSession = params.get('discord_session');
 
+      clearTimeout(authFailTimer);
       if (encodedSession) {
         try {
           const decodedJson = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(encodedSession)))));
@@ -7509,6 +7521,7 @@ ${nextStep}`;
         } catch (_) {}
         window.history.replaceState({}, document.title, window.location.pathname);
       } else if (authError) {
+        clearTimeout(authFailTimer);
         window.history.replaceState({}, document.title, window.location.pathname);
         if (authError === 'not_in_guild') {
           await revokeSessionAndLock('실버타운 디스코드 서버에 가입된 멤버만 이용할 수 있습니다.');
@@ -7519,6 +7532,7 @@ ${nextStep}`;
       }
 
       if (!currentDiscordSession || !currentDiscordSession.userId) {
+        clearTimeout(authFailTimer);
         lockDashboardWithGate('디스코드 로그인이 필요합니다', '실버타운 디스코드 서버 멤버만 사이트를 이용할 수 있습니다.', true);
         return;
       }
@@ -7781,7 +7795,13 @@ ${nextStep}`;
       wrapIfExists('completeWeeklyPayrollSettlement', () => '주급/납품 정산 완료 처리');
     })();
 
-    initDiscordAuthGate();
+    initDiscordAuthGate().catch(() => {
+      lockDashboardWithGate(
+        '디스코드 로그인이 필요합니다',
+        '실버타운 디스코드 서버 멤버만 사이트를 이용할 수 있습니다.',
+        true
+      );
+    });
 
     // =========================================================================
     // 초기 렌더링 실행
