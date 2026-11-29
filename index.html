@@ -441,7 +441,7 @@
             <span>전체 현황 및 협업 보드</span>
           </button>
 
-          <!-- 유저보드 (기존 실버타운 공지 및 규정) -->
+          <!-- 유저보드 (실버타운 공지, 실버타운 정보) -->
           <div class="pt-3 pb-1 px-3">
             <p class="text-[11px] font-bold text-slate-400 tracking-wider">유저보드</p>
           </div>
@@ -451,25 +451,38 @@
             <span>실버타운 공지</span>
           </button>
 
-          <button data-tab="rules" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition-all text-left">
-            <i data-lucide="book-open" class="w-4 h-4 text-slate-500 shrink-0"></i>
-            <span>실버타운 규칙</span>
-          </button>
+          <!-- 실버타운 정보 (하위: 실버타운 규칙, 직급기준, 회사주급, 출석기준) -->
+          <div class="space-y-1">
+            <button type="button" id="toggle-silvertown-info-btn" onclick="toggleSilvertownInfoMenu()" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition-all text-left">
+              <span class="flex items-center gap-3">
+                <i data-lucide="info" class="w-4 h-4 text-sky-500 shrink-0"></i>
+                <span>실버타운 정보</span>
+              </span>
+              <i data-lucide="chevron-down" id="silvertown-info-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+            </button>
 
-          <button data-tab="rank-rule" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition-all text-left">
-            <i data-lucide="award" class="w-4 h-4 text-sky-500 shrink-0"></i>
-            <span>직급기준</span>
-          </button>
+            <div id="silvertown-info-submenu" class="hidden pl-4 pr-1 py-1 space-y-1">
+              <button data-tab="rules" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition-all text-left">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                <span>실버타운 규칙</span>
+              </button>
 
-          <button data-tab="salary-rule" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition-all text-left">
-            <i data-lucide="coins" class="w-4 h-4 text-amber-500 shrink-0"></i>
-            <span>회사주급</span>
-          </button>
+              <button data-tab="rank-rule" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition-all text-left">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>
+                <span>직급기준</span>
+              </button>
 
-          <button data-tab="attendance-rule" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition-all text-left">
-            <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-            <span>출석기준</span>
-          </button>
+              <button data-tab="salary-rule" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition-all text-left">
+                <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+                <span>회사주급</span>
+              </button>
+
+              <button data-tab="attendance-rule" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition-all text-left">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                <span>출석기준</span>
+              </button>
+            </div>
+          </div>
 
           <!-- 운영진 전용 (기존 부서별 업무 매뉴얼 + 유저(직원) 신규 등록 이동 배치) -->
           <div class="pt-3 pb-1 px-3">
@@ -501,17 +514,7 @@
             <span>유저(직원) 신규 등록</span>
           </button>
 
-          <div class="pt-3 pb-1 px-3">
-            <p class="text-[11px] font-bold text-slate-400 tracking-wider">실무 자동화 도구</p>
-          </div>
 
-          <button data-tab="tools" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition-all text-left">
-            <span class="flex items-center gap-3">
-              <i data-lucide="wrench" class="w-4 h-4 text-indigo-500 shrink-0"></i>
-              <span>실무 체크리스트 & 생성기</span>
-            </span>
-            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-          </button>
         </nav>
       </div>
 
@@ -593,31 +596,42 @@
       <!-- 1. 전체 현황 및 협업 보드 (Overview) + [실버타운 직업별 배정 현황] + [전체 유저채널] -->
       <!-- ========================================================= -->
       <div id="tab-overview" class="tab-content space-y-6">
-        <!-- 환영 배너 -->
-        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-cloud relative overflow-hidden">
-          <div class="absolute right-0 top-0 w-64 h-64 bg-gradient-to-bl from-indigo-100/60 via-sky-50/40 to-transparent rounded-bl-full pointer-events-none"></div>
-          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-            <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-indigo-600 shadow-2xs mb-3">
-                <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-                <span>실버타운 운영진 통합 가이드</span>
-              </div>
-              <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight mb-2">
-                함께 만드는 쾌적한 실버타운
-              </h2>
-              <p class="text-sm text-slate-500 max-w-2xl leading-relaxed">
-                총괄팀·감사팀·인사팀·이벤트팀의 핵심 역할과 상호 협업 절차를 한눈에 확인하고, 실무 생성기와 체크리스트로 정확하고 빠르게 업무를 처리하세요.
-              </p>
+        <!-- [변경] 실버타운 메인 자동 슬라이드 배너 -->
+        <div class="glass-panel rounded-3xl p-2.5 sm:p-3 shadow-cloud relative overflow-hidden group">
+          <div id="hero-banner-slider" class="relative w-full h-56 sm:h-72 md:h-80 lg:h-96 rounded-2xl overflow-hidden bg-slate-100">
+            <!-- 슬라이드 1 (https://ibb.co/4RD7n916) -->
+            <div class="hero-slide absolute inset-0 transition-opacity duration-700 opacity-100 z-10" data-slide-idx="0">
+              <img
+                src="https://i.ibb.co/4RD7n916/banner1.png"
+                data-ibb-page="https://ibb.co/4RD7n916"
+                onerror="resolveIbbImage(this)"
+                alt="실버타운 배너 1"
+                class="w-full h-full object-cover"
+              />
             </div>
-            <div class="flex flex-wrap gap-2.5 shrink-0">
-              <button onclick="switchTab('tools')" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-200 flex items-center gap-2 transition active:scale-95">
-                <i data-lucide="wand-2" class="w-4 h-4"></i>
-                <span>실무 도구 바로열기</span>
-              </button>
-              <button onclick="switchTab('audit')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-2xs flex items-center gap-2 transition active:scale-95">
-                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
-                <span>감사·징계 규정 보기</span>
-              </button>
+            <!-- 슬라이드 2 (https://ibb.co/JjtRbKZR) -->
+            <div class="hero-slide absolute inset-0 transition-opacity duration-700 opacity-0 z-0 pointer-events-none" data-slide-idx="1">
+              <img
+                src="https://i.ibb.co/JjtRbKZR/banner2.png"
+                data-ibb-page="https://ibb.co/JjtRbKZR"
+                onerror="resolveIbbImage(this)"
+                alt="실버타운 배너 2"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <!-- 좌우 수동 전환 버튼 -->
+            <button type="button" onclick="stepHeroSlide(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-slate-700 shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="이전 배너">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button type="button" onclick="stepHeroSlide(1)" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-slate-700 shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="다음 배너">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+
+            <!-- 하단 인디케이터 점 -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/35 backdrop-blur-xs">
+              <button type="button" onclick="goToHeroSlide(0)" class="hero-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></button>
+              <button type="button" onclick="goToHeroSlide(1)" class="hero-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all"></button>
             </div>
           </div>
         </div>
@@ -1500,10 +1514,6 @@
               <p class="text-sm text-slate-500 mt-1">서버 기강 확립, 직급 데이터 일치, 신규 입사자 케어 및 공정한 징계 관리를 담당합니다.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
-              <button onclick="switchTab('tools')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs flex items-center gap-2 transition">
-                <i data-lucide="calculator" class="w-4 h-4 text-rose-500"></i>
-                <span>경고 안내문 생성기</span>
-              </button>
               <button id="toggle-audit-private-btn" onclick="toggleAuditPrivateWorkspace()" class="px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition active:scale-95">
                 <i data-lucide="lock" class="w-4 h-4"></i>
                 <span id="toggle-audit-private-label">감사팀 전용</span>
@@ -2147,10 +2157,6 @@
               <p class="text-sm text-slate-500 mt-1">신입사원의 첫인상을 결정하는 채용 심사부터 서버 합류 및 보고 기록까지의 표준 절차입니다.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
-              <button onclick="switchTab('tools')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs flex items-center gap-2 transition">
-                <i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i>
-                <span>면접 보고서 생성기</span>
-              </button>
               <button id="toggle-hr-private-btn" onclick="toggleHrPrivateWorkspace()" class="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition active:scale-95">
                 <i data-lucide="lock" class="w-4 h-4"></i>
                 <span id="toggle-hr-private-label">인사팀 전용</span>
@@ -2411,10 +2417,6 @@
               <h2 class="text-2xl font-bold text-slate-800">이벤트팀 주요 담당 업무</h2>
               <p class="text-sm text-slate-500 mt-1">FiveM 인게임부터 타 게임, 디스코드까지 실버타운만의 다채로운 즐길 거리를 기획하고 운영합니다.</p>
             </div>
-            <button onclick="switchTab('tools')" class="px-4 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-sm flex items-center gap-2 transition self-start sm:self-center">
-              <i data-lucide="megaphone" class="w-4 h-4"></i>
-              <span>이벤트 공지 생성기 열기</span>
-            </button>
           </div>
         </div>
 
@@ -2480,211 +2482,6 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- 6. 실무 체크리스트 & 자동화 생성기 (Tools) -->
-      <!-- ========================================================= -->
-      <div id="tab-tools" class="tab-content hidden space-y-6">
-        <div class="glass-panel rounded-3xl p-6 shadow-cloud">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
-                <i data-lucide="wrench" class="w-3.5 h-3.5"></i> STAFF PRACTICAL TOOLS
-              </span>
-              <h2 class="text-2xl font-bold text-slate-800">실버타운 운영진 실무 도구함</h2>
-              <p class="text-sm text-slate-500 mt-1">반복되는 감사 점검, 경고 DM 발송, 면접 보고서, 이벤트 공지문을 원클릭으로 생성하고 복사하세요.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass-panel rounded-3xl p-6 shadow-cloud">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                <i data-lucide="check-square" class="w-4 h-4 text-rose-500"></i>
-                <span>감사팀 일일 점검 체크리스트</span>
-              </h3>
-              <button id="reset-checklist-btn" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
-                전체 초기화
-              </button>
-            </div>
-
-            <div class="mb-4">
-              <div class="flex justify-between text-xs font-semibold mb-1.5">
-                <span class="text-slate-500">오늘의 감사 점검 진행률</span>
-                <span id="checklist-progress-text" class="text-indigo-600">0% (0/7)</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-200/80 overflow-hidden">
-                <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <div id="audit-checklist-items" class="space-y-2.5"></div>
-          </div>
-
-          <div class="glass-panel rounded-3xl p-6 shadow-cloud flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <div>
-                  <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                    <i data-lucide="refresh-cw" class="w-4 h-4 text-sky-500"></i>
-                    <span>직급 3중 동기화 트래커</span>
-                  </h3>
-                  <p class="text-xs text-slate-500 mt-0.5">승급/입사자 인트라넷 · 디스코드 · 인게임 직급 일치 확인</p>
-                </div>
-              </div>
-
-              <div class="flex gap-2 mb-4">
-                <input
-                  type="text"
-                  id="rank-member-name"
-                  placeholder="대상자 닉네임"
-                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
-                />
-                <input
-                  type="text"
-                  id="rank-target-role"
-                  placeholder="변경 직급 (예: 대리)"
-                  class="w-32 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
-                />
-                <button id="add-rank-tracker-btn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition shrink-0">
-                  등록
-                </button>
-              </div>
-
-              <div id="rank-tracker-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] text-slate-500 flex items-center justify-between">
-              <span>3곳 모두 체크 시 동기화 완료로 표시됩니다.</span>
-              <span class="font-semibold text-sky-600">인트라넷 · 디스코드 · 인게임</span>
-            </div>
-          </div>
-
-          <div class="glass-panel rounded-3xl p-6 shadow-cloud">
-            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-1">
-              <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-500"></i>
-              <span>경고 기준 판정 및 안내문 생성기</span>
-            </h3>
-            <p class="text-xs text-slate-500 mb-4">경고 처리 후 내역 기록 및 당사자 직접 안내용 메시지를 생성합니다.</p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">대상자 닉네임</label>
-                <input type="text" id="warn-target" placeholder="예: 홍길동" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">금번 포함 누적 횟수</label>
-                <select id="warn-count" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-300">
-                  <option value="1">경고 1회 (주의 안내)</option>
-                  <option value="2">경고 2회 (추방 직전 경고)</option>
-                  <option value="3">경고 3회 누적 (즉시 추방 대상)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">경고 사유</label>
-              <input type="text" id="warn-reason" placeholder="예: 배정된 인게임 업무 미이행 및 사전 미보고" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-300" />
-            </div>
-
-            <div id="warn-ban-alert" class="hidden mb-3 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold flex items-center gap-2">
-              <i data-lucide="siren" class="w-4 h-4 shrink-0"></i>
-              <span>경고 3회 누적으로 규정상 [즉시 추방 처리] 대상입니다! 기록 후 추방 절차를 진행하세요.</span>
-            </div>
-
-            <div class="relative">
-              <textarea id="warn-output" rows="6" readonly class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-mono leading-relaxed resize-none"></textarea>
-              <button onclick="copyTextFrom('warn-output', '경고 안내문이 복사되었습니다.')" class="mt-2 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>경고 기록 및 당사자 안내문 복사</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="glass-panel rounded-3xl p-6 shadow-cloud">
-            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-1">
-              <i data-lucide="user-check" class="w-4 h-4 text-sky-500"></i>
-              <span>인사팀 면접 보고서 & 합격 안내 생성기</span>
-            </h3>
-            <p class="text-xs text-slate-500 mb-4">보고 채널 기록 양식과 합격자 디스코드 초대 안내문을 동시에 생성합니다.</p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">지원자 닉네임</label>
-                <input type="text" id="hr-applicant" placeholder="예: 김실버" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sky-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">담당 면접관</label>
-                <input type="text" id="hr-interviewer" placeholder="예: 인사팀장" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sky-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">면접 결과</label>
-                <select id="hr-result" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-300">
-                  <option value="합격">합격 (초대 링크 전달)</option>
-                  <option value="불합격">불합격</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">면접 특이사항 / 메모</label>
-              <input type="text" id="hr-note" placeholder="예: 저녁 시간대 접속 활발, 디스코드 소통 적극적" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sky-300" />
-            </div>
-
-            <textarea id="hr-output" rows="6" readonly class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-mono leading-relaxed resize-none"></textarea>
-            <button onclick="copyTextFrom('hr-output', '면접 결과 보고 양식이 복사되었습니다.')" class="mt-2 w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>보고 채널 기록 및 안내문 복사</span>
-            </button>
-          </div>
-
-          <div class="lg:col-span-2 glass-panel rounded-3xl p-6 shadow-cloud">
-            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-1">
-              <i data-lucide="sparkles" class="w-4 h-4 text-violet-500"></i>
-              <span>이벤트팀 디스코드 공식 공지문 생성기</span>
-            </h3>
-            <p class="text-xs text-slate-500 mb-4">일정, 참여 방법, 보상 내용을 입력하면 실버타운 규격 공지 포맷으로 자동 변환됩니다.</p>
-
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-              <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">이벤트명</label>
-                <input type="text" id="ev-title" placeholder="예: 실버타운 주말 FiveM 레이싱 대회" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-violet-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">진행 플랫폼</label>
-                <select id="ev-platform" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-300">
-                  <option value="FiveM 인게임">FiveM 인게임</option>
-                  <option value="타 게임 콘텐츠">타 게임 콘텐츠</option>
-                  <option value="디스코드 전용">디스코드 전용</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">진행 일정</label>
-                <input type="text" id="ev-date" placeholder="예: 이번 주 토요일 21:00" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-violet-300" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">참여 방법</label>
-                <input type="text" id="ev-how" placeholder="예: 공지 하단 이모지 반응 후 시작 10분 전 대기실 입장" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-violet-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">이벤트 보상</label>
-                <input type="text" id="ev-reward" placeholder="예: 1등 500만 원 / 2등 300만 원 / 참가자 전원 소정의 기념품" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-violet-300" />
-              </div>
-            </div>
-
-            <textarea id="ev-output" rows="7" readonly class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-mono leading-relaxed resize-none"></textarea>
-            <div class="mt-2 flex justify-end">
-              <button onclick="copyTextFrom('ev-output', '이벤트 공지문이 클립보드에 복사되었습니다.')" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>디스코드 공지문 복사하기</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
 
     </main>
   </div>
@@ -5215,6 +5012,107 @@
     document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
     backdrop.addEventListener('click', closeSidebar);
 
+    const SILVERTOWN_INFO_TABS = ['rules', 'rank-rule', 'salary-rule', 'attendance-rule'];
+
+    window.toggleSilvertownInfoMenu = function(forceOpen) {
+      const submenu = document.getElementById('silvertown-info-submenu');
+      const chevron = document.getElementById('silvertown-info-chevron');
+      if (!submenu) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : submenu.classList.contains('hidden');
+      if (shouldOpen) {
+        submenu.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        submenu.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    };
+
+    // ibb.co 공유 링크(https://ibb.co/...)에서 실제 이미지 직링크를 자동 추출하는 폴백 로더
+    window.resolveIbbImage = async function(imgEl) {
+      if (!imgEl || imgEl.dataset.ibbTried === '1') return;
+      imgEl.dataset.ibbTried = '1';
+      const pageUrl = imgEl.dataset.ibbPage;
+      if (!pageUrl) return;
+      const id = pageUrl.split('/').filter(Boolean).pop();
+
+      // 1차: 대표 확장자(.jpg, .webp, .jpeg) 순차 시도
+      const candidates = [
+        `https://i.ibb.co/${id}/banner.jpg`,
+        `https://i.ibb.co/${id}/banner.webp`,
+        `https://i.ibb.co/${id}/banner.jpeg`
+      ];
+      for (const cand of candidates) {
+        try {
+          const ok = await new Promise(res => {
+            const probe = new Image();
+            probe.onload = () => res(true);
+            probe.onerror = () => res(false);
+            probe.src = cand;
+          });
+          if (ok) {
+            imgEl.src = cand;
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // 2차: 공개 CORS 프록시로 ibb.co 페이지의 og:image 메타태그 추출
+      try {
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(pageUrl)}`;
+        const resp = await fetch(proxyUrl);
+        if (resp.ok) {
+          const json = await resp.json();
+          const match = (json.contents || '').match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+                     || (json.contents || '').match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+          if (match && match[1]) {
+            imgEl.src = match[1];
+          }
+        }
+      } catch (_) {}
+    };
+
+    // 메인 배너 자동 슬라이드 (4.5초마다 자동 전환)
+    let heroCurrentSlide = 0;
+    let heroSlideTimer = null;
+
+    window.goToHeroSlide = function(index) {
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('.hero-dot');
+      if (!slides.length) return;
+      heroCurrentSlide = (index + slides.length) % slides.length;
+
+      slides.forEach((s, i) => {
+        if (i === heroCurrentSlide) {
+          s.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
+          s.classList.add('opacity-100', 'z-10');
+        } else {
+          s.classList.remove('opacity-100', 'z-10');
+          s.classList.add('opacity-0', 'z-0', 'pointer-events-none');
+        }
+      });
+
+      dots.forEach((d, i) => {
+        if (i === heroCurrentSlide) {
+          d.className = 'hero-dot w-2.5 h-2.5 rounded-full bg-white transition-all';
+        } else {
+          d.className = 'hero-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all';
+        }
+      });
+    };
+
+    window.stepHeroSlide = function(delta) {
+      goToHeroSlide(heroCurrentSlide + delta);
+      restartHeroAutoSlide();
+    };
+
+    function restartHeroAutoSlide() {
+      if (heroSlideTimer) clearInterval(heroSlideTimer);
+      heroSlideTimer = setInterval(() => {
+        goToHeroSlide(heroCurrentSlide + 1);
+      }, 4500);
+    }
+
     function switchTab(tabKey) {
       document.querySelectorAll('.tab-content').forEach(section => {
         section.classList.add('hidden');
@@ -5222,6 +5120,10 @@
       const targetSection = document.getElementById(`tab-${tabKey}`);
       if (targetSection) {
         targetSection.classList.remove('hidden');
+      }
+
+      if (SILVERTOWN_INFO_TABS.includes(tabKey)) {
+        toggleSilvertownInfoMenu(true);
       }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -7068,6 +6970,7 @@ ${nextStep}`;
       updateWarningOutput();
       updateHrOutput();
       updateEventOutput();
+      restartHeroAutoSlide();
       lucide.createIcons();
       if (typeof startCloudRealtimeListener === 'function') {
         startCloudRealtimeListener();
