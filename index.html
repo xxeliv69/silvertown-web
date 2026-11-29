@@ -7428,7 +7428,32 @@ ${nextStep}`;
     }
 
     window.startDiscordOAuthLogin = function() {
-      window.location.href = `${DISCORD_AUTH_WORKER_URL}/api/auth/discord`;
+      const btn = document.querySelector('#discord-gate-actions button');
+      const descEl = document.getElementById('discord-gate-desc');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>디스코드 인증 페이지로 이동중...</span>';
+      }
+      if (descEl) {
+        descEl.textContent = '디스코드 로그인 화면으로 이동하고 있습니다. 잠시만 기다려 주세요.';
+      }
+      const returnTo = encodeURIComponent(window.location.href.split('?')[0]);
+      const authUrl = `${DISCORD_AUTH_WORKER_URL}/api/auth/discord?return_to=${returnTo}`;
+      try {
+        window.location.assign(authUrl);
+      } catch (_) {
+        window.location.href = authUrl;
+      }
+      setTimeout(() => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>디스코드로 로그인</span>';
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        if (descEl) {
+          descEl.innerHTML = `인증 서버(${DISCORD_AUTH_WORKER_URL}) 응답이 지연되고 있습니다. <a href="${authUrl}" class="text-indigo-600 underline font-bold">직접 인증 페이지 열기</a>`;
+        }
+      }, 3000);
     };
 
     async function syncSessionToFirebase(sessionObj, isActive) {
