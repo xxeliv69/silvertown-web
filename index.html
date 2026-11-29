@@ -577,6 +577,23 @@
         </div>
       </section>
 
+      <!-- 실시간 동기화 상태 및 즉시 반영 바 -->
+      <div class="glass-panel rounded-2xl px-4 py-2.5 shadow-2xs mb-5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="cloud-sync-btn-label" class="font-bold text-slate-700">실시간 공유 연결중...</span>
+          <span id="cloud-last-sync-time" class="text-[11px] text-slate-400"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="pullFromCloudNow()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-700 font-bold text-[11px] transition">
+            즉시 불러오기
+          </button>
+          <button type="button" onclick="openCloudSyncModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] transition">
+            동기화 설정
+          </button>
+        </div>
+      </div>
+
       <!-- ========================================================= -->
       <!-- 1. 전체 현황 및 협업 보드 (Overview) + [실버타운 직업별 배정 현황] + [전체 유저채널] -->
       <!-- ========================================================= -->
@@ -1061,18 +1078,91 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold mb-2">
-                <i data-lucide="coins" class="w-3.5 h-3.5"></i> WEEKLY PAYROLL CRITERIA
+                <i data-lucide="coins" class="w-3.5 h-3.5"></i> WEEKLY PAYROLL & DELIVERY CRITERIA
               </span>
-              <h2 class="text-2xl font-bold text-slate-800">회사주급</h2>
-              <p class="text-sm text-slate-500 mt-1">실버타운 주급 지급 기준, 정산 산정 방식 및 지급 일정 안내입니다.</p>
+              <h2 class="text-2xl font-bold text-slate-800">회사주급 및 납품 안내</h2>
+              <p class="text-sm text-slate-500 mt-1">급여 지급일 · 납품 및 업무 마감 · [회사 주급 안내] · 납품업무 수당 기준입니다.</p>
             </div>
+            <span class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 self-start sm:self-center">
+              지급일: 매주 일요일
+            </span>
           </div>
         </div>
 
-        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-cloud">
-          <div class="flex items-center gap-3 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900">
-            <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-            <span>회사주급 지급 및 정산 기준표가 이곳에 표시됩니다. 알려주시는 주급 기준에 맞춰 바로 반영할 수 있도록 준비되어 있습니다.</span>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- 급여 지급일 및 마감 안내 -->
+          <div class="glass-panel rounded-3xl p-6 shadow-cloud space-y-3">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-base font-bold text-slate-800">급여 지급일 및 마감 안내</h3>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <li>• <strong>급여 지급일 : 매주 일요일</strong></li>
+              <li>• <strong>납품 및 업무 마감 : 매주 토요일 오후 11시</strong></li>
+              <li>• 매주 일요일 주급과 납품업무 수당을 함께 정산하여 지급합니다.</li>
+            </ul>
+          </div>
+
+          <!-- [회사 주급 안내] -->
+          <div class="glass-panel rounded-3xl p-6 shadow-cloud border border-amber-200/80 bg-gradient-to-br from-white to-amber-50/35 space-y-3">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="trophy" class="w-4 h-4"></i>
+                </span>
+                <h3 class="text-base font-bold text-slate-800">[회사 주급 안내]</h3>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">1~3등 지급</span>
+            </div>
+            <p class="text-sm text-slate-700 font-semibold">주급은 1~3까지 지급됩니다.</p>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                <p class="font-bold text-amber-800">1등</p>
+                <p class="text-sm font-bold text-slate-900 mt-0.5">300억</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100/90 border border-slate-200">
+                <p class="font-bold text-slate-700">2등</p>
+                <p class="text-sm font-bold text-slate-900 mt-0.5">200억</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200">
+                <p class="font-bold text-orange-800">3등</p>
+                <p class="text-sm font-bold text-slate-900 mt-0.5">100억</p>
+              </div>
+            </div>
+            <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed pt-1">
+              <li>• 업무를 받고 업무를 진행하지 않을 경우 주급이 지급되지 않습니다.</li>
+              <li>• 주급 대리수령은 불가합니다.</li>
+            </ul>
+          </div>
+
+          <!-- 회사 납품 안내 & 납품업무 수당 안내 -->
+          <div class="md:col-span-2 glass-panel rounded-3xl p-6 shadow-cloud space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="package-check" class="w-4 h-4"></i>
+                </span>
+                <h3 class="text-base font-bold text-slate-800">회사 납품 안내 · 납품업무 수당 안내</h3>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">주간 100회 이상 · 회당 1억</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+              <p><strong>급여 지급일 : 매주 일요일</strong></p>
+              <p><strong>납품 및 업무 마감 : 매주 토요일 오후 11시</strong></p>
+              <p>매주 일요일 주급과 납품업무 수당을 함께 정산하여 지급합니다.</p>
+            </div>
+
+            <div class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <h4 class="text-sm font-bold text-slate-800">납품업무 수당 안내</h4>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600">
+                <li>• 주간 개인 납품 <strong>100회 이상</strong> 달성한 직원에 한하여 지급합니다.</li>
+                <li>• 납품 <strong>1회당 1억</strong>을 기준으로 측정하여 인게임 머니로 지급합니다.</li>
+                <li>• 주간 납품 횟수를 기준으로 납품업무 수당을 산정합니다.</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -1085,22 +1175,116 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
-                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> ATTENDANCE & LEAVE CRITERIA
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> ATTENDANCE & WEEKLY ACTIVITY GUIDE
               </span>
-              <h2 class="text-2xl font-bold text-slate-800">출석기준</h2>
-              <p class="text-sm text-slate-500 mt-1">주간 최소 출석·활동 인정 기준 및 휴가 신청 시 미접속 예외 처리 안내입니다.</p>
+              <h2 class="text-2xl font-bold text-slate-800">출석안내 및 실버타운 주간 활동 안내</h2>
+              <p class="text-sm text-slate-500 mt-1">주간 출석 기준, 주급 지급 기준, 월간 우수 참여자 보상 및 주간 활동·휴가 안내입니다.</p>
             </div>
+            <span class="px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 self-start sm:self-center">
+              주간 명예 500점↑ 또는 음성 4시간↑
+            </span>
           </div>
         </div>
 
-        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-cloud space-y-4">
-          <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-900 font-medium flex items-center gap-2.5">
-            <i data-lucide="calendar-off" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-            <span><strong>휴가자 보호 원칙:</strong> 사전에 휴가를 신청한 인원은 미접속으로 인한 경고 대상에서 반드시 제외합니다.</span>
+        <!-- 출석안내 -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-cloud space-y-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+              <span>출석안내 · 주간 출석 기준</span>
+            </h3>
+            <p class="text-sm text-slate-600 mt-1.5">
+              직원분들은 매주 아래 두 가지 방법 중 하나를 선택하여 출석 기준을 충족해 주셔야 합니다.
+            </p>
           </div>
-          <div class="flex items-center gap-3 p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 text-xs text-slate-600">
-            <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0"></i>
-            <span>상세 출석 인정 시간·일수 기준은 전달해 주시는 내용에 맞춰 바로 업데이트할 수 있도록 준비되어 있습니다.</span>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-2">
+              <h4 class="text-sm font-bold text-emerald-900">① 업무 참여</h4>
+              <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                <li>• <strong>주간 명예 500점 이상 달성</strong></li>
+                <li>• 500점 미만일 경우 활동이 저조한 유령 멤버로 판단될 수 있으며, 별도 안내 없이 퇴사 조치될 수 있습니다.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-sky-50/50 border border-sky-200/80 space-y-2">
+              <h4 class="text-sm font-bold text-sky-900">② 디스코드 음성채팅 참여</h4>
+              <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                <li>• 업무 및 명예 500점 달성이 어려운 경우 <strong>주간 음성채팅 4시간 이상 참여</strong></li>
+                <li>• 음성채팅은 자유롭게 이용할 수 있으며, 출석시간으로 인정받기 위해서는 <strong>마이크 사용이 필요</strong>합니다.</li>
+                <li>• 음성채팅에 접속만 해두고 마이크를 사용하지 않는 경우 참여시간으로 인정되지 않습니다.</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm font-semibold text-slate-700">
+            업무 참여와 음성채팅 참여 중 하나만 선택하여 출석 기준을 충족하시면 됩니다.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
+              <h4 class="text-sm font-bold text-amber-900">주급 지급 기준</h4>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                주급은 업무 및 납품에 참여하시는 직원분들을 대상으로 지급됩니다.
+              </p>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                디스코드 음성채팅 참여는 출석 기준을 대체하기 위한 수단이며, 음성채팅 참여시간만으로 주급이 지급되는 것은 아닙니다.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-1.5">
+              <h4 class="text-sm font-bold text-indigo-900">월간 우수 참여자 보상</h4>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                업무·납품과 디스코드 음성채팅에 모두 적극적으로 참여하여 높은 활동량을 보여주신 직원분들은 매월 한 번 별도로 선정하여 소정의 상품을 지급합니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-1">
+            <h4 class="text-sm font-bold text-slate-800">불가피한 참여 불가 시</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              OCC 일정 등 개인 사정으로 주간 출석 기준을 충족하기 어려운 경우, 미리 간부님께 말씀해 주시면 확인 후 처리해 드립니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 실버타운 주간 활동 안내 -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-cloud space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i>
+              <span>실버타운 주간 활동 안내</span>
+            </h3>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">500점 미만 경고 1회 · 3회 해고</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-rose-50/50 border border-rose-200/80 space-y-1.5">
+              <h4 class="text-sm font-bold text-rose-900">주간 명예</h4>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                주간 명예 500점 미만 시 경고 1회가 부여됩니다.
+              </p>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                누적 경고 3회 시 해고 대상이 될 수 있으니 주간 명예 활동에 신경 써주시기 바랍니다.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-sky-50/50 border border-sky-200/80 space-y-1.5">
+              <h4 class="text-sm font-bold text-sky-900">업무를 원하지 않는 경우</h4>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                업무 및 납품 활동을 원하지 않으시는 분들은 디스코드 음성 채널 주 4시간 참여로 활동 기준을 충족하실 수 있습니다.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-1.5">
+              <h4 class="text-sm font-bold text-emerald-900">장기간 미접속 / 활동이 어려운 경우</h4>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                개인 사정으로 장기간 접속 어렵거나 명예 활동을 채우기 힘든 상황이 생기는 경우에는 디스코드 내 <strong>⁠╭✈️・휴가신청</strong> 을 이용해 휴가 신청을 남겨주시기 바랍니다.
+              </p>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                • 부득이한 사정이 있을 경우 미리 신청해 주시면 확인 후 최대한 반영하도록 하겠습니다.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -2653,7 +2837,6 @@
 
     // =========================================================================
     // [운영진 전원 실시간 화면 공유 엔진] Firebase Realtime Database 초고속 양방향 동기화
-    // - SSE 실시간 스트리밍 + 2초 주기 무캐시 폴링 + 탭 포커스 즉시 동기화 이중화
     // =========================================================================
     const DEFAULT_FIREBASE_DB_URL = 'https://silvertown-web-default-rtdb.asia-southeast1.firebasedatabase.app';
     const CLOUD_URL_STORAGE_KEY = 'silvertown_firebase_db_url_v1';
@@ -2663,7 +2846,8 @@
     let cloudPushTimer = null;
     let isApplyingRemoteUpdate = false;
     let isPushingToCloud = false;
-    let lastSyncedPayloadHash = '';
+    let lastRemoteNonce = '';
+    let lastSyncedDataHash = '';
 
     function computeStateHash(dataObj) {
       try {
@@ -2673,6 +2857,11 @@
       }
     }
 
+    function setLastSyncTimeLabel(labelText) {
+      const el = document.getElementById('cloud-last-sync-time');
+      if (el) el.textContent = labelText ? `· ${labelText}` : '';
+    }
+
     function updateCloudSyncBadge(state, text) {
       const dotEl = document.getElementById('cloud-sync-dot');
       const lblEl = document.getElementById('cloud-sync-btn-label');
@@ -2680,30 +2869,30 @@
 
       if (dotEl && lblEl) {
         if (state === 'connected') {
-          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-          lblEl.textContent = text || '실시간 동기화중';
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          lblEl.textContent = text || '실시간 동기화 연결됨';
         } else if (state === 'syncing') {
-          dotEl.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
-          lblEl.textContent = text || '동기화 반영중...';
+          dotEl.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
+          lblEl.textContent = text || '실시간 반영중...';
         } else if (state === 'error') {
           dotEl.className = 'w-2 h-2 rounded-full bg-rose-500';
-          lblEl.textContent = text || '연결 오류 확인';
+          lblEl.textContent = text || '동기화 연결 오류';
         } else {
           dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
-          lblEl.textContent = '실시간 공유 설정';
+          lblEl.textContent = text || '실시간 공유 미연결';
         }
       }
 
       if (bannerEl) {
         if (state === 'connected') {
           bannerEl.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed';
-          bannerEl.innerHTML = `✅ <strong>실시간 공유 연결됨</strong> (${activeCloudUrl})<br/>운영진 누구든 내용을 수정하면 다른 운영진 화면에도 1~2초 이내에 자동 반영됩니다.`;
+          bannerEl.innerHTML = `✅ <strong>실시간 공유 연결됨</strong> (${activeCloudUrl})<br/>운영진 누구든 내용을 수정하면 다른 운영진 화면에도 1초 이내에 자동 반영됩니다.`;
         } else if (state === 'error') {
           bannerEl.className = 'p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 leading-relaxed';
-          bannerEl.innerHTML = `⚠️ <strong>클라우드 연결에 실패했습니다.</strong> Firebase Realtime Database 주소 및 읽기/쓰기 규칙(<code>true</code>)을 확인해주세요.`;
+          bannerEl.innerHTML = `⚠️ <strong>클라우드 연결에 실패했습니다.</strong> Firebase Realtime Database 주소 및 규칙(<code>true</code>)을 확인해주세요.`;
         } else {
           bannerEl.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed';
-          bannerEl.innerHTML = `현재는 <strong>이 기기 단독 저장 모드</strong>입니다. 아래에 Firebase 실시간 데이터베이스 URL을 한 번만 등록하면 모든 운영진이 같은 데이터를 실시간 공유합니다.`;
+          bannerEl.innerHTML = `현재는 <strong>이 기기 단독 저장 모드</strong>입니다. 아래에 Firebase 실시간 데이터베이스 URL을 등록하면 모든 운영진이 같은 데이터를 실시간 공유합니다.`;
         }
       }
     }
@@ -2724,11 +2913,51 @@
       return data;
     }
 
-    // 원격 클라우드 데이터를 현재 메모리의 전역 변수와 화면 UI에 즉시 반영
-    function applyRemoteBundleToApp(remoteData) {
-      if (!remoteData || typeof remoteData !== 'object') return;
+    function refreshAllVisibleViews(preserveFocusedInput = true) {
+      const activeEl = document.activeElement;
+      const isFocusedOnInput = preserveFocusedInput && activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+
+      if (typeof updateOverviewUserCountBadge === 'function') updateOverviewUserCountBadge();
+      if (typeof renderJobAssignmentBoard === 'function') renderJobAssignmentBoard();
+      if (typeof renderOverviewRankBoard === 'function') renderOverviewRankBoard();
+      if (typeof renderOverviewPayrollBoard === 'function') renderOverviewPayrollBoard();
+      if (typeof renderOverviewUserChannel === 'function') renderOverviewUserChannel();
+      if (typeof renderRegisteredEmployeeDirectory === 'function') renderRegisteredEmployeeDirectory();
+      if (typeof renderNotices === 'function') renderNotices();
+      if (typeof renderChecklist === 'function') renderChecklist();
+      if (typeof renderRankTrackers === 'function') renderRankTrackers();
+      if (typeof renderGameRecruitAll === 'function') renderGameRecruitAll();
+
+      if (typeof auditPrivateOpen !== 'undefined' && auditPrivateOpen) {
+        if (typeof renderAuditQuickKpiBar === 'function') renderAuditQuickKpiBar();
+        if (typeof renderAuditUserChannel === 'function') renderAuditUserChannel();
+        if (!isFocusedOnInput && typeof renderAuditHonorChannel === 'function') renderAuditHonorChannel();
+        if (typeof renderVacCalendar === 'function') renderVacCalendar();
+        if (typeof renderAuditVacations === 'function') renderAuditVacations();
+        if (typeof renderVacationUserCards === 'function') renderVacationUserCards();
+        if (typeof renderAuditWarnings === 'function') renderAuditWarnings();
+        if (typeof renderWarningUserCards === 'function') renderWarningUserCards();
+      }
+      if (typeof execPrivateOpen !== 'undefined' && execPrivateOpen) {
+        if (typeof renderExecMemos === 'function') renderExecMemos();
+        if (typeof renderExecUserChannel === 'function') renderExecUserChannel();
+        if (!isFocusedOnInput && typeof renderExecPayrollChannel === 'function') renderExecPayrollChannel();
+      }
+      if (typeof hrPrivateOpen !== 'undefined' && hrPrivateOpen) {
+        if (typeof renderHrCalendar === 'function') renderHrCalendar();
+        if (typeof renderHrSchedules === 'function') renderHrSchedules();
+        if (typeof renderHrResults === 'function') renderHrResults();
+        if (typeof renderHrCancels === 'function') renderHrCancels();
+      }
+    }
+
+    function applyRemoteBundleToApp(remoteData, remoteNonce = '', remoteUpdatedAt = '') {
+      if (!remoteData || typeof remoteData !== 'object') return false;
       const newHash = computeStateHash(remoteData);
-      if (newHash === lastSyncedPayloadHash) return;
+      const nonceChanged = remoteNonce && remoteNonce !== lastRemoteNonce;
+      const hashChanged = newHash !== lastSyncedDataHash;
+
+      if (!nonceChanged && !hashChanged) return false;
 
       isApplyingRemoteUpdate = true;
       try {
@@ -2740,12 +2969,15 @@
           }
         });
         localStorage.setItem('silvertown_data_initialized_v1', 'true');
-        lastSyncedPayloadHash = newHash;
+        if (remoteNonce) lastRemoteNonce = remoteNonce;
+        lastSyncedDataHash = newHash;
 
-        // 전역 상태 변수 최신화 (Firebase에서 빈 배열이 생략될 수 있으므로 hasOwnProperty 기준으로 배열 보장)
         if (typeof registeredUsers !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_registered_users_v1')) {
           const rawUsers = Array.isArray(remoteData['silvertown_registered_users_v1']) ? remoteData['silvertown_registered_users_v1'] : [];
-          registeredUsers = rawUsers.map(u => ({
+          const localCurrentUsers = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '[]') || [];
+          const shouldKeepLocalUsers = rawUsers.length === 0 && localCurrentUsers.length > 0;
+          const baseUsers = shouldKeepLocalUsers ? localCurrentUsers : rawUsers;
+          registeredUsers = baseUsers.map(u => ({
             jobs: [],
             cumulativeHonor: 0,
             weeklyHonor: 0,
@@ -2757,6 +2989,10 @@
             ...u,
             jobs: Array.isArray(u.jobs) ? u.jobs : []
           }));
+          if (shouldKeepLocalUsers) {
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+            if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+          }
         }
         if (typeof userVacations !== 'undefined' && Object.prototype.hasOwnProperty.call(remoteData, 'silvertown_user_vacations_v1')) {
           userVacations = Array.isArray(remoteData['silvertown_user_vacations_v1']) ? remoteData['silvertown_user_vacations_v1'] : [];
@@ -2798,42 +3034,11 @@
           gameRecruits = Array.isArray(remoteData['silvertown_game_recruits_v1']) ? remoteData['silvertown_game_recruits_v1'] : [];
         }
 
-        // 현재 입력 포커스 중인 input/textarea가 있으면 타이핑을 방해하지 않기 위해 해당 입력칸은 유지
-        const activeEl = document.activeElement;
-        const isTypingInInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
-
-        if (typeof updateOverviewUserCountBadge === 'function') updateOverviewUserCountBadge();
-        if (typeof renderJobAssignmentBoard === 'function') renderJobAssignmentBoard();
-        if (typeof renderOverviewRankBoard === 'function') renderOverviewRankBoard();
-        if (typeof renderOverviewPayrollBoard === 'function') renderOverviewPayrollBoard();
-        if (typeof renderOverviewUserChannel === 'function') renderOverviewUserChannel();
-        if (typeof renderRegisteredEmployeeDirectory === 'function') renderRegisteredEmployeeDirectory();
-        if (typeof renderNotices === 'function') renderNotices();
-        if (typeof renderChecklist === 'function') renderChecklist();
-        if (typeof renderRankTrackers === 'function') renderRankTrackers();
-        if (typeof renderGameRecruitAll === 'function') renderGameRecruitAll();
-
-        if (typeof auditPrivateOpen !== 'undefined' && auditPrivateOpen) {
-          if (typeof renderAuditQuickKpiBar === 'function') renderAuditQuickKpiBar();
-          if (typeof renderAuditUserChannel === 'function') renderAuditUserChannel();
-          if (!isTypingInInput && typeof renderAuditHonorChannel === 'function') renderAuditHonorChannel();
-          if (typeof renderVacCalendar === 'function') renderVacCalendar();
-          if (typeof renderAuditVacations === 'function') renderAuditVacations();
-          if (typeof renderVacationUserCards === 'function') renderVacationUserCards();
-          if (typeof renderAuditWarnings === 'function') renderAuditWarnings();
-          if (typeof renderWarningUserCards === 'function') renderWarningUserCards();
+        refreshAllVisibleViews(true);
+        if (remoteUpdatedAt) {
+          setLastSyncTimeLabel(`최근 반영: ${remoteUpdatedAt}`);
         }
-        if (typeof execPrivateOpen !== 'undefined' && execPrivateOpen) {
-          if (typeof renderExecMemos === 'function') renderExecMemos();
-          if (typeof renderExecUserChannel === 'function') renderExecUserChannel();
-          if (!isTypingInInput && typeof renderExecPayrollChannel === 'function') renderExecPayrollChannel();
-        }
-        if (typeof hrPrivateOpen !== 'undefined' && hrPrivateOpen) {
-          if (typeof renderHrCalendar === 'function') renderHrCalendar();
-          if (typeof renderHrSchedules === 'function') renderHrSchedules();
-          if (typeof renderHrResults === 'function') renderHrResults();
-          if (typeof renderHrCancels === 'function') renderHrCancels();
-        }
+        return true;
       } finally {
         isApplyingRemoteUpdate = false;
       }
@@ -2842,14 +3047,14 @@
     async function fetchLatestFromCloudSilent() {
       if (!activeCloudUrl || isApplyingRemoteUpdate || isPushingToCloud || cloudPushTimer) return;
       try {
-        const res = await fetch(`${activeCloudUrl}/silvertown_shared_state/data.json?_t=${Date.now()}`, {
+        const res = await fetch(`${activeCloudUrl}/silvertown_shared_state.json?_t=${Date.now()}`, {
           cache: 'no-store'
         });
         if (!res.ok) return;
-        const remoteData = await res.json();
-        if (remoteData && typeof remoteData === 'object') {
-          applyRemoteBundleToApp(remoteData);
-          updateCloudSyncBadge('connected', '실시간 동기화중');
+        const envelope = await res.json();
+        if (envelope && typeof envelope === 'object' && envelope.data) {
+          applyRemoteBundleToApp(envelope.data, envelope.updatedNonce || '', envelope.updatedAt || '');
+          updateCloudSyncBadge('connected', '실시간 동기화 연결됨');
         }
       } catch (_) {}
     }
@@ -2858,17 +3063,19 @@
       if (!activeCloudUrl || isApplyingRemoteUpdate) return;
       isPushingToCloud = true;
       try {
-        updateCloudSyncBadge('syncing', '동기화 저장중...');
+        updateCloudSyncBadge('syncing', '서버에 변경사항 저장중...');
         const dataBundle = gatherCurrentLocalBundle();
         const newHash = computeStateHash(dataBundle);
-        if (!forceOverwrite && newHash === lastSyncedPayloadHash) {
-          updateCloudSyncBadge('connected', '실시간 동기화중');
+        if (!forceOverwrite && newHash === lastSyncedDataHash) {
+          updateCloudSyncBadge('connected', '실시간 동기화 연결됨');
           return;
         }
 
+        const nowTs = typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : new Date().toISOString();
+        const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const payload = {
-          updatedAt: typeof getSeoulTimestamp === 'function' ? getSeoulTimestamp() : new Date().toISOString(),
-          updatedNonce: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          updatedAt: nowTs,
+          updatedNonce: nonce,
           data: dataBundle
         };
 
@@ -2879,10 +3086,12 @@
         });
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        lastSyncedPayloadHash = newHash;
-        updateCloudSyncBadge('connected', '실시간 동기화중');
+        lastSyncedDataHash = newHash;
+        lastRemoteNonce = nonce;
+        setLastSyncTimeLabel(`방금 저장됨 (${nowTs})`);
+        updateCloudSyncBadge('connected', '실시간 동기화 연결됨');
       } catch (err) {
-        updateCloudSyncBadge('error', '동기화 오류');
+        updateCloudSyncBadge('error', '동기화 저장 실패');
       } finally {
         isPushingToCloud = false;
       }
@@ -2894,10 +3103,9 @@
       cloudPushTimer = setTimeout(() => {
         cloudPushTimer = null;
         pushBundleToCloud(false);
-      }, 200);
+      }, 60);
     }
 
-    // localStorage.setItem 발생 시마다 클라우드 자동 전송 예약 추가
     (function hookCloudAutoPush() {
       const prevSetItem = localStorage.setItem.bind(localStorage);
       localStorage.setItem = function(key, value) {
@@ -2922,10 +3130,9 @@
         return;
       }
 
-      updateCloudSyncBadge('syncing', '서버 연결중...');
+      updateCloudSyncBadge('syncing', '실시간 서버 연결중...');
 
       try {
-        // 1. 초기 1회 서버 데이터 무캐시 조회
         const initRes = await fetch(`${activeCloudUrl}/silvertown_shared_state.json?_t=${Date.now()}`, {
           cache: 'no-store'
         });
@@ -2933,14 +3140,11 @@
         const initJson = await initRes.json();
 
         if (initJson && initJson.data) {
-          // 클라우드에 이미 운영진 공용 데이터가 있으면 그 화면을 즉시 불러옴
-          applyRemoteBundleToApp(initJson.data);
+          applyRemoteBundleToApp(initJson.data, initJson.updatedNonce || '', initJson.updatedAt || '');
         } else {
-          // 클라우드가 비어있으면 현재 로컬 데이터를 최초 공용 데이터로 업로드
           await pushBundleToCloud(true);
         }
 
-        // 2. Firebase SSE(EventSource) 실시간 스트리밍 구독 (0.3초 내 즉시 푸시 수신)
         try {
           cloudEventSource = new EventSource(`${activeCloudUrl}/silvertown_shared_state.json`);
           cloudEventSource.addEventListener('put', (e) => {
@@ -2948,13 +3152,11 @@
               const msg = JSON.parse(e.data);
               if (!msg) return;
               if (msg.path === '/' && msg.data && msg.data.data) {
-                applyRemoteBundleToApp(msg.data.data);
-              } else if (msg.path === '/data' && msg.data) {
-                applyRemoteBundleToApp(msg.data);
-              } else if (msg.path && msg.path.startsWith('/data/')) {
+                applyRemoteBundleToApp(msg.data.data, msg.data.updatedNonce || '', msg.data.updatedAt || '');
+              } else {
                 fetchLatestFromCloudSilent();
               }
-              updateCloudSyncBadge('connected', '실시간 동기화중');
+              updateCloudSyncBadge('connected', '실시간 동기화 연결됨');
             } catch (_) {}
           });
 
@@ -2963,18 +3165,17 @@
           });
         } catch (_) {}
 
-        // 3. 2초 주기 무캐시 실시간 폴링 백업 (SSE가 지연되거나 차단된 환경에서도 모든 운영진 화면 즉시 일치)
+        // 1초 주기 초고속 무캐시 동기화 폴링
         cloudPollTimer = setInterval(() => {
           fetchLatestFromCloudSilent();
-        }, 2000);
+        }, 1000);
 
-        updateCloudSyncBadge('connected', '실시간 동기화중');
+        updateCloudSyncBadge('connected', '실시간 동기화 연결됨');
       } catch (err) {
-        updateCloudSyncBadge('error', '연결 오류 확인');
+        updateCloudSyncBadge('error', '동기화 연결 오류');
       }
     }
 
-    // 다른 탭이나 창에서 전환해 돌아왔을 때도 즉시 최신 공용 화면 동기화
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         fetchLatestFromCloudSilent();
@@ -3010,7 +3211,7 @@
       activeCloudUrl = rawUrl;
       localStorage.setItem(CLOUD_URL_STORAGE_KEY, activeCloudUrl);
       await startCloudRealtimeListener();
-      if (typeof showToast === 'function') showToast('실시간 클라우드 동기화가 연결되었습니다! 이제 모든 운영진이 같은 화면을 공유합니다.', 'success');
+      if (typeof showToast === 'function') showToast('실시간 클라우드 동기화가 연결되었습니다!', 'success');
     };
 
     window.pullFromCloudNow = async function() {
@@ -3019,15 +3220,16 @@
         return;
       }
       try {
-        const res = await fetch(`${activeCloudUrl}/silvertown_shared_state/data.json?_t=${Date.now()}`, {
+        const res = await fetch(`${activeCloudUrl}/silvertown_shared_state.json?_t=${Date.now()}`, {
           cache: 'no-store'
         });
         if (!res.ok) throw new Error('Fetch failed');
-        const remoteData = await res.json();
-        if (remoteData) {
-          lastSyncedPayloadHash = '';
-          applyRemoteBundleToApp(remoteData);
-          if (typeof showToast === 'function') showToast('클라우드의 최신 운영진 화면 데이터를 불러왔습니다.', 'success');
+        const envelope = await res.json();
+        if (envelope && envelope.data) {
+          lastRemoteNonce = '';
+          lastSyncedDataHash = '';
+          applyRemoteBundleToApp(envelope.data, envelope.updatedNonce || '', envelope.updatedAt || '');
+          if (typeof showToast === 'function') showToast('클라우드의 최신 데이터를 즉시 불러왔습니다.', 'success');
         } else {
           if (typeof showToast === 'function') showToast('클라우드에 아직 저장된 데이터가 없습니다.');
         }
@@ -3126,17 +3328,10 @@
     const PAYROLL_ARCHIVE_STORAGE_KEY = 'silvertown_weekly_payroll_archive_v1';
 
     const rawStoredUsers = localStorage.getItem(USERS_STORAGE_KEY);
-    const hasInitializedBefore = localStorage.getItem('silvertown_data_initialized_v1') === 'true' || rawStoredUsers !== null;
-    let registeredUsers = rawStoredUsers !== null
-      ? (JSON.parse(rawStoredUsers) || [])
-      : (hasInitializedBefore ? [] : [
-          { id: 1001, code: '1001', nickname: '서유', rank: '운영진', jobs: ['스태프'], warnings: 0, cumulativeHonor: 120000, weeklyHonor: 0, exemptVoice4h: false, exemptAdmin: false, deliveryCount: 0, bonusEok: 0, paidDone: false, createdAt: '2026-11-19 03:00:00 (서울)' },
-          { id: 1002, code: '1042', nickname: '박실버', rank: '주임', jobs: [], warnings: 1, cumulativeHonor: 12500, weeklyHonor: 0, exemptVoice4h: false, exemptAdmin: false, deliveryCount: 0, bonusEok: 0, paidDone: false, createdAt: '2026-11-19 03:10:00 (서울)' },
-          { id: 1003, code: '1088', nickname: '이타운', rank: '인턴', jobs: [], warnings: 0, cumulativeHonor: 1500, weeklyHonor: 0, exemptVoice4h: false, exemptAdmin: false, deliveryCount: 0, bonusEok: 0, paidDone: false, createdAt: '2026-11-19 03:20:00 (서울)' }
-        ]);
-    if (!hasInitializedBefore) {
-      localStorage.setItem('silvertown_data_initialized_v1', 'true');
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+    let registeredUsers = rawStoredUsers !== null ? (JSON.parse(rawStoredUsers) || []) : [];
+    localStorage.setItem('silvertown_data_initialized_v1', 'true');
+    if (rawStoredUsers === null) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([]));
     }
 
     // 기존 저장 데이터 하위 호환 필드 보정
@@ -3159,7 +3354,9 @@
     let weeklyPayrollArchive = JSON.parse(localStorage.getItem(PAYROLL_ARCHIVE_STORAGE_KEY) || '[]');
 
     function saveUsersData() {
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+      const serialized = JSON.stringify(registeredUsers);
+      localStorage.setItem(USERS_STORAGE_KEY, serialized);
+      if (typeof mirrorKeyToVault === 'function') mirrorKeyToVault(USERS_STORAGE_KEY, serialized);
       updateOverviewUserCountBadge();
     }
 
